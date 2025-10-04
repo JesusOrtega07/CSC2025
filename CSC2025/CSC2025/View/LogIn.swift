@@ -7,6 +7,9 @@
 import SwiftUI
 
 struct LogIn: View {
+    @State private var email = ""
+    @State private var password = ""
+    
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -37,7 +40,7 @@ struct LogIn: View {
                             
                             CustomTextField(
                                 placeholder: "ejemplo@gmail.com",
-                                text: .constant(""),
+                                text: $email,
                                 type: .normal,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -56,7 +59,7 @@ struct LogIn: View {
                             
                             CustomTextField(
                                 placeholder: "********",
-                                text: .constant(""),
+                                text: $password,
                                 type: .secure,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -69,7 +72,8 @@ struct LogIn: View {
                             .padding(.bottom, geo.size.width * 0.05)
                             
                             CustomButton(
-                                action: { print("login")
+                                action: {
+                                    print("Login con email: \(email), password: \(password)")
                                 },
                                 style: .standard(
                                     fontColor: .white,
@@ -82,23 +86,14 @@ struct LogIn: View {
                                 )
                             )
                             
-                            HStack(spacing: geo.size.width * -0.046) {
+                            HStack(spacing: geo.size.width * -0) {
                                 Text("¿No tienes una cuenta?")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                     .foregroundColor(.black)
                                 
-                                CustomButton(
-                                    action: { print("UNETE") },
-                                    style: .standard(
-                                        fontColor: .moradoMexicano,
-                                        backgroundColor: .white,
-                                        buttonName: "ÚNETE",
-                                        fontName: "Rammetto One",
-                                        fontSize: geo.size.width * 0.030,
-                                        width: geo.size.width * 0.14,
-                                        height: geo.size.height * 0.045
-                                    )
-                                )
+                                CustomButton(action: {
+                                    print("UNETE")
+                                }, style: .textOnly(text: "UNETE", fontColor: .moradoMexicano, fontName: "Rammetto One", fontSize: geo.size.width * 0.030))
                             }
                         }
                     )
@@ -109,21 +104,17 @@ struct LogIn: View {
                     .position(x: geo.size.width / 2,
                               y: geo.size.height * 0.55)
                 
-                HStack(spacing: geo.size.width * -0.18) {
-                    Image("mascotaMex")
-                        .resizable()
-                        .frame(width: geo.size.width * 0.5,
-                               height: geo.size.height * 0.34)
-                        .shadow(color: .black.opacity(0.2),
-                                radius: geo.size.width * 0.015,
-                                x: -geo.size.width * 0.02,
-                                y: geo.size.height * 0.01)
-                    
-                    Text("MatchÜp")
-                        .font(.custom("Rammetto One", size: geo.size.width * 0.085))
-                        .foregroundColor(.white)
-                        .bold()
-                }
+                Logo(
+                    imageName: "mascotaMex",
+                    title: "MatchÜp",
+                    imageWidth: geo.size.width * 0.5,
+                    imageHeight: geo.size.height * 0.34,
+                    fontSize: geo.size.width * 0.085,
+                    spacing: geo.size.width * -0.18,
+                    titleColor: .white,
+                    shadowEnabled: true,
+                    animationEnabled: true
+                )
                 .position(x: geo.size.width * 0.42, y: geo.size.height * 0.17)
             }
         }
