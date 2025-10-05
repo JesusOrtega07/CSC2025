@@ -12,30 +12,25 @@ struct Register: View {
     @State private var email = ""
     @State private var password = ""
     @State private var hasDisability = false
+    @State private var acceptedTerms = false
 
     var body: some View {
-        GeometryReader { geo in
+        BackgroundView(imageName: "fondoMex") { geo in
             ZStack {
-                Image("fondoMex")
-                    .resizable()
-                    .scaledToFill()
-                    .ignoresSafeArea()
-
                 Rectangle()
                     .overlay(
-                        VStack(spacing: geo.size.height * 0.02) {
-                            Text("Bienvenido a MatchÜp")
+                        VStack(spacing: geo.size.height * 0.014) {
+                            Text("Registro en MatchÜp")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.055))
                                 .foregroundColor(.black)
                                 .bold()
 
                             Text("Las barreras solo existen en nuestra mente")
-                                .font(.custom("Rammetto One", size: geo.size.width * 0.025))
+                                .font(.custom("Rammetto One", size: geo.size.width * 0.026))
                                 .foregroundColor(.black)
                                 .bold()
-                                .padding(.bottom, geo.size.width * 0.05)
+                                .padding(.bottom, geo.size.width * 0.03)
 
-                            // Nombre
                             Text("Nombre")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                 .foregroundColor(.black)
@@ -98,7 +93,7 @@ struct Register: View {
                             .padding(.horizontal)
                             .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
 
-                            // Toggle discapacidad
+                            
                             HStack {
                                 Text("¿Tienes alguna discapacidad?")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.032))
@@ -114,10 +109,30 @@ struct Register: View {
                                     .tint(.verdeMexicano)
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
-                            .padding(.top, geo.size.width * 0.04)
-                            .padding(.bottom, geo.size.width * 0.04)
+                            .padding(.top, geo.size.width * 0.01)
+                            .padding(.bottom, geo.size.width * 0.01)
+                            
+                            HStack(spacing: 10) {
+                                Button(action: {
+                                    acceptedTerms.toggle()
+                                }) {
+                                    Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
+                                        .resizable()
+                                        .frame(width: 24, height: 24)
+                                        .foregroundColor(acceptedTerms ? .verdeMexicano : .gray)
+                                }
+                                .buttonStyle(PlainButtonStyle()) 
 
-                            // Botón registro
+                                Text("Acepto términos y condiciones")
+                                    .font(.custom("Rammetto One", size: geo.size.width * 0.028))
+                                    .foregroundColor(.black)
+                                    .onTapGesture {
+                                        acceptedTerms.toggle()
+                                    }
+                            }
+                            .padding(.horizontal, geo.size.width * 0.08)
+                            .padding(.bottom, geo.size.width * 0.03)
+                            
                             CustomButton(
                                 action: {
                                     print("Registro con email: \(email), password: \(password), discapacidad: \(hasDisability)")
@@ -131,15 +146,16 @@ struct Register: View {
                                     width: geo.size.width * 0.45,
                                     height: geo.size.height * 0.06
                                 )
-                            )
+                            ).disabled(!acceptedTerms)
+                            
                         }
                     )
                     .foregroundColor(.white)
                     .frame(width: geo.size.width * 0.92,
-                           height: geo.size.height * 0.74)
+                           height: geo.size.height * 0.80)
                     .cornerRadius(geo.size.width * 0.07)
                     .position(x: geo.size.width / 2,
-                              y: geo.size.height * 0.42)
+                              y: geo.size.height * 0.39)
 
                 Logo(
                     imageName: "mascotaMex",

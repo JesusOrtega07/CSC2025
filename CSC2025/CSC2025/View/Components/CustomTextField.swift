@@ -12,6 +12,7 @@ struct CustomTextField: View {
         case secure
         case textEditor
     }
+    
     let placeholder: String
     @Binding var text: String
     let type: FieldType
@@ -22,6 +23,7 @@ struct CustomTextField: View {
     var height: CGFloat
     
     @FocusState private var isFocused: Bool
+    @State private var isPasswordVisible: Bool = false
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -29,8 +31,23 @@ struct CustomTextField: View {
                 switch type {
                 case .normal:
                     TextField(placeholder, text: $text)
+                    
                 case .secure:
-                    SecureField(placeholder, text: $text)
+                    HStack {
+                        if isPasswordVisible {
+                            TextField(placeholder, text: $text)
+                        } else {
+                            SecureField(placeholder, text: $text)
+                        }
+                        
+                        Button(action: {
+                            isPasswordVisible.toggle()
+                        }) {
+                            Image(systemName: isPasswordVisible ? "eye.slash.fill" : "eye.fill")
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    
                 case .textEditor:
                     ZStack(alignment: .topLeading) {
                         TextEditor(text: $text)
@@ -60,9 +77,11 @@ struct CustomTextField: View {
         }
     }
 }
-#Preview() {
+
+#Preview {
+    VStack {
         CustomTextField(
-            placeholder: "example@gmail.com",
+            placeholder: "Correo",
             text: .constant(""),
             type: .normal,
             backgroundColor: .white,
@@ -71,7 +90,18 @@ struct CustomTextField: View {
             cornerRadius: 10,
             height: 40
         )
-        .padding(.horizontal)
-        .shadow(color: .gray, radius:1 , x: 0, y: 3)
+        
+        CustomTextField(
+            placeholder: "Contraseña",
+            text: .constant(""),
+            type: .secure,
+            backgroundColor: .white,
+            foregroundColor: .black,
+            tittleColor: .black,
+            cornerRadius: 10,
+            height: 40
+        )
+    }
+    .padding(.horizontal)
+    .shadow(color: .gray, radius:1 , x: 0, y: 3)
 }
-
