@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct CSC2025App: App {
+    @StateObject private var languageManager = LanguageManager()
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LogIn()
+                .environmentObject(languageManager)
         }
     }
 }
