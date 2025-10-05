@@ -5,10 +5,11 @@
 //  Created by Dan Figueroa on 03/10/25.
 //
 import SwiftUI
+
 struct LogIn: View {
     @State private var email = ""
     @State private var password = ""
-    @State private var selectedIdioma: IdiomasEnum = .español
+    @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
         NavigationStack {
@@ -17,22 +18,22 @@ struct LogIn: View {
                     Rectangle()
                         .overlay(
                             VStack(spacing: geo.size.height * 0.02) {
-                                Text("Registro en MatchÜp")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register_title"] ?? "Registro en MatchÜp")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.055))
                                     .foregroundColor(.black)
                                     .bold()
-
-                                Text("Las barreras solo existen en nuestra mente")
+                                
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.025))
                                     .foregroundColor(.black)
                                     .bold()
                                     .padding(.bottom, geo.size.width * 0.05)
 
-                                Text(infoIdiomas.first { $0.idioma == selectedIdioma }?.traducciones["email"] ?? "Correo")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                     .foregroundColor(.black)
                                     .bold()
-                                    .padding(.trailing, geo.size.width * 0.66)
+                                    .frame(width: geo.size.width * 0.8, alignment: .leading)
 
                                 CustomTextField(
                                     placeholder: "ejemplo@gmail.com",
@@ -47,11 +48,11 @@ struct LogIn: View {
                                 .padding(.horizontal)
                                 .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
 
-                                Text(infoIdiomas.first { $0.idioma == selectedIdioma }?.traducciones["password"] ?? "Contraseña")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                     .foregroundColor(.black)
                                     .bold()
-                                    .padding(.trailing, geo.size.width * 0.54)
+                                    .frame(width: geo.size.width * 0.8, alignment: .leading)
 
                                 CustomTextField(
                                     placeholder: "********",
@@ -74,7 +75,7 @@ struct LogIn: View {
                                     style: .standard(
                                         fontColor: .white,
                                         backgroundColor: .verdeMexicano,
-                                        buttonName: infoIdiomas.first { $0.idioma == selectedIdioma }?.traducciones["login"] ?? "Iniciar Sesión",
+                                        buttonName: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login"] ?? "Iniciar Sesión",
                                         fontName: "Rammetto One",
                                         fontSize: geo.size.width * 0.04,
                                         width: geo.size.width * 0.45,
@@ -83,12 +84,12 @@ struct LogIn: View {
                                 )
 
                                 HStack(spacing: geo.size.width * -0) {
-                                    Text("¿No tienes una cuenta?")
+                                    Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["no_account"] ?? "¿No tienes una cuenta?")
                                         .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                         .foregroundColor(.black)
 
                                     NavigationLink(destination: Register()) {
-                                        Text("UNETE")
+                                        Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "UNETE")
                                             .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                             .foregroundColor(.moradoMexicano)
                                     }
@@ -117,10 +118,9 @@ struct LogIn: View {
                     VStack {
                         HStack {
                             Spacer()
-                            LanguagePicker(selectedLanguage: $selectedIdioma)
+                            LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
                                 .padding(.trailing, geo.size.width * 0.23)
                                 .padding(.top, geo.size.height * -0.02)
-        
                         }
                         Spacer()
                     }
@@ -132,4 +132,5 @@ struct LogIn: View {
 
 #Preview {
     LogIn()
+        .environmentObject(LanguageManager())
 }

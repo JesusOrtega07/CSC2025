@@ -13,6 +13,7 @@ struct Register: View {
     @State private var password = ""
     @State private var hasDisability = false
     @State private var acceptedTerms = false
+    @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
         BackgroundView(imageName: "fondoMex") { geo in
@@ -20,18 +21,18 @@ struct Register: View {
                 Rectangle()
                     .overlay(
                         VStack(spacing: geo.size.height * 0.014) {
-                            Text("Registro en MatchÜp")
+                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register_title"] ?? "Registro en MatchÜp")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.055))
                                 .foregroundColor(.black)
                                 .bold()
 
-                            Text("Las barreras solo existen en nuestra mente")
+                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.026))
                                 .foregroundColor(.black)
                                 .bold()
                                 .padding(.bottom, geo.size.width * 0.03)
 
-                            Text("Nombre")
+                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name"] ?? "Nombre")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                 .foregroundColor(.black)
                                 .bold()
@@ -39,7 +40,7 @@ struct Register: View {
                                 .padding(.horizontal, geo.size.width * 0.08)
 
                             CustomTextField(
-                                placeholder: "Johana Meliza Aguilar",
+                                placeholder: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name_placeholder"] ?? "Johana Meliza Aguilar",
                                 text: $name,
                                 type: .normal,
                                 backgroundColor: .white,
@@ -51,8 +52,7 @@ struct Register: View {
                             .padding(.horizontal)
                             .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
 
-                            // Correo
-                            Text("Correo")
+                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                 .foregroundColor(.black)
                                 .bold()
@@ -72,8 +72,7 @@ struct Register: View {
                             .padding(.horizontal)
                             .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
 
-                            // Contraseña
-                            Text("Contraseña")
+                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
                                 .font(.custom("Rammetto One", size: geo.size.width * 0.035))
                                 .foregroundColor(.black)
                                 .bold()
@@ -93,9 +92,8 @@ struct Register: View {
                             .padding(.horizontal)
                             .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
 
-                            
                             HStack {
-                                Text("¿Tienes alguna discapacidad?")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["has_disability"] ?? "¿Tienes alguna discapacidad?")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.032))
                                     .foregroundColor(.black)
                                     .bold()
@@ -121,9 +119,9 @@ struct Register: View {
                                         .frame(width: 24, height: 24)
                                         .foregroundColor(acceptedTerms ? .verdeMexicano : .gray)
                                 }
-                                .buttonStyle(PlainButtonStyle()) 
+                                .buttonStyle(PlainButtonStyle())
 
-                                Text("Acepto términos y condiciones")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["terms"] ?? "Acepto términos y condiciones")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.028))
                                     .foregroundColor(.black)
                                     .onTapGesture {
@@ -140,14 +138,13 @@ struct Register: View {
                                 style: .standard(
                                     fontColor: .white,
                                     backgroundColor: .verdeMexicano,
-                                    buttonName: "Registrarse",
+                                    buttonName: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register"] ?? "Registrarse",
                                     fontName: "Rammetto One",
                                     fontSize: geo.size.width * 0.04,
                                     width: geo.size.width * 0.45,
                                     height: geo.size.height * 0.06
                                 )
                             ).disabled(!acceptedTerms)
-                            
                         }
                     )
                     .foregroundColor(.white)
@@ -169,6 +166,7 @@ struct Register: View {
                     animationEnabled: true
                 )
                 .position(x: geo.size.width * 0.23, y: geo.size.height * 0.90)
+                
             }
         }
     }
@@ -176,4 +174,5 @@ struct Register: View {
 
 #Preview {
     Register()
+        .environmentObject(LanguageManager())
 }
