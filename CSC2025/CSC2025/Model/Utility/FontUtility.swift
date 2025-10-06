@@ -1,0 +1,28 @@
+//
+//  FontUtility.swift
+//  CSC2025
+//
+//  Created by Jesus Ortega on 05/10/25.
+//
+
+import Foundation
+
+enum FontUtility { // Model
+    case bold
+    case medium
+    case regular
+    case semiBold
+    
+    var name: String{
+        switch self {
+            case .bold:
+                return "Poppins-Bold"
+            case .medium:
+                return "Poppins-Medium"
+            case .regular:
+                return "Poppins-Regular"
+            case .semiBold:
+                return "Poppins-SemiBold"
+        }
+    }
+}
