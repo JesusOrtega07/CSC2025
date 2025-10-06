@@ -18,7 +18,7 @@ struct LogIn: View {
                     Rectangle()
                         .overlay(
                             VStack(spacing: geo.size.height * 0.02) {
-                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register_title"] ?? "Registro en MatchÜp")
+                                Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login_title"] ?? "Registro en MatchÜp")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.055))
                                     .foregroundColor(.black)
                                     .bold()
@@ -120,7 +120,7 @@ struct LogIn: View {
                             Spacer()
                             LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
                                 .padding(.trailing, geo.size.width * 0.23)
-                                .padding(.top, geo.size.height * -0.02)
+                                .padding(.top, geo.size.height * 0)
                         }
                         Spacer()
                     }

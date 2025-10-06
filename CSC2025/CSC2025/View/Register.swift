@@ -13,6 +13,7 @@ struct Register: View {
     @State private var password = ""
     @State private var hasDisability = false
     @State private var acceptedTerms = false
+    @State private var showConfiguration = false
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
@@ -103,8 +104,12 @@ struct Register: View {
                                 Spacer()
 
                                 Toggle("", isOn: $hasDisability)
-                                    .labelsHidden()
-                                    .tint(.verdeMexicano)
+                                                                    .labelsHidden()
+                                                                    .tint(.verdeMexicano)
+                                                                    .onChange(of: hasDisability) { newValue in
+                                                                        if newValue {
+                                                                            showConfiguration = true                                   }
+                                                                    }
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
                             .padding(.top, geo.size.width * 0.01)
@@ -166,7 +171,11 @@ struct Register: View {
                     animationEnabled: true
                 )
                 .position(x: geo.size.width * 0.23, y: geo.size.height * 0.90)
-                
+                .sheet(isPresented: $showConfiguration) {
+                                Configuration()
+                                    .environmentObject(languageManager)
+                                    .presentationDetents([ .large])
+                }
             }
         }
     }
