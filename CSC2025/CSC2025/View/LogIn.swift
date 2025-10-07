@@ -7,8 +7,7 @@
 import SwiftUI
 
 struct LogIn: View {
-    @State private var email = ""
-    @State private var password = ""
+    @StateObject private var LoginVM = LogInViewModel()
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
@@ -37,7 +36,7 @@ struct LogIn: View {
 
                                 CustomTextField(
                                     placeholder: "ejemplo@gmail.com",
-                                    text: $email,
+                                    text:$LoginVM.email,
                                     type: .normal,
                                     backgroundColor: .white,
                                     foregroundColor: .black,
@@ -56,7 +55,7 @@ struct LogIn: View {
 
                                 CustomTextField(
                                     placeholder: "********",
-                                    text: $password,
+                                    text: $LoginVM.password,
                                     type: .secure,
                                     backgroundColor: .white,
                                     foregroundColor: .black,
@@ -70,7 +69,7 @@ struct LogIn: View {
 
                                 CustomButton(
                                     action: {
-                                        print("Login con email: \(email), password: \(password)")
+                                        LoginVM.login()
                                     },
                                     style: .standard(
                                         fontColor: .white,

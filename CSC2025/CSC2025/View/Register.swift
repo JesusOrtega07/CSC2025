@@ -8,12 +8,7 @@ import SwiftUI
 
 struct Register: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var email = ""
-    @State private var password = ""
-    @State private var hasDisability = false
-    @State private var acceptedTerms = false
-    @State private var showConfiguration = false
+    @StateObject private var RegisterVM = RegisterViewModel()
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
@@ -42,7 +37,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name_placeholder"] ?? "Johana Meliza Aguilar",
-                                text: $name,
+                                text: $RegisterVM.name,
                                 type: .normal,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -62,7 +57,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: "ejemplo@gmail.com",
-                                text: $email,
+                                text: $RegisterVM.email,
                                 type: .normal,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -82,7 +77,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: "********",
-                                text: $password,
+                                text: $RegisterVM.password,
                                 type: .secure,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -103,12 +98,12 @@ struct Register: View {
 
                                 Spacer()
 
-                                Toggle("", isOn: $hasDisability)
+                                Toggle("", isOn: $RegisterVM.hasDisability)
                                                                     .labelsHidden()
                                                                     .tint(.verdeMexicano)
-                                                                    .onChange(of: hasDisability) { newValue in
+                                                                    .onChange(of: RegisterVM.hasDisability) { newValue in
                                                                         if newValue {
-                                                                            showConfiguration = true                                   }
+                                                                            RegisterVM.showConfiguration = true                                   }
                                                                     }
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
@@ -117,12 +112,12 @@ struct Register: View {
                             
                             HStack(spacing: 10) {
                                 Button(action: {
-                                    acceptedTerms.toggle()
+                                    RegisterVM.acceptedTerms.toggle()
                                 }) {
-                                    Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
+                                    Image(systemName: RegisterVM.acceptedTerms ? "checkmark.square.fill" : "square")
                                         .resizable()
                                         .frame(width: 24, height: 24)
-                                        .foregroundColor(acceptedTerms ? .verdeMexicano : .gray)
+                                        .foregroundColor(RegisterVM.acceptedTerms ? .verdeMexicano : .gray)
                                 }
                                 .buttonStyle(PlainButtonStyle())
 
@@ -130,7 +125,7 @@ struct Register: View {
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.028))
                                     .foregroundColor(.black)
                                     .onTapGesture {
-                                        acceptedTerms.toggle()
+                                        RegisterVM.acceptedTerms.toggle()
                                     }
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
@@ -138,7 +133,7 @@ struct Register: View {
                             
                             CustomButton(
                                 action: {
-                                    print("Registro con email: \(email), password: \(password), discapacidad: \(hasDisability)")
+                                    RegisterVM.register()
                                 },
                                 style: .standard(
                                     fontColor: .white,
@@ -149,7 +144,8 @@ struct Register: View {
                                     width: geo.size.width * 0.45,
                                     height: geo.size.height * 0.06
                                 )
-                            ).disabled(!acceptedTerms)
+                            ).disabled(!RegisterVM.acceptedTerms
+                            )
                         }
                     )
                     .foregroundColor(.white)
@@ -171,7 +167,7 @@ struct Register: View {
                     animationEnabled: true
                 )
                 .position(x: geo.size.width * 0.23, y: geo.size.height * 0.90)
-                .sheet(isPresented: $showConfiguration) {
+                .sheet(isPresented: $RegisterVM.showConfiguration) {
                                 Configuration()
                                     .environmentObject(languageManager)
                                     .presentationDetents([ .large])
