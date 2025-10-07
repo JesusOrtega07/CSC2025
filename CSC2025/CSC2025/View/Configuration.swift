@@ -39,7 +39,7 @@ struct Configuration: View {
                         .fixedSize(horizontal: false, vertical: true)
                     
                     AccessibilityOption(
-                        imageName: "figure.walk",
+                        imageName: "voiceover",
                         key: "voiceover",
                         isOn: $voiceOver
                     )

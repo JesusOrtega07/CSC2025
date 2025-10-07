@@ -20,7 +20,7 @@ struct LogIn: View {
                             VStack(spacing: geo.size.height * 0.02) {
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login_title"] ?? "Registro en MatchÜp")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.055))
-                                    .foregroundColor(.black)
+                                     .foregroundColor(.black)
                                     .bold()
                                 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
@@ -83,7 +83,7 @@ struct LogIn: View {
                                     )
                                 )
 
-                                HStack(spacing: geo.size.width * -0) {
+                                HStack(spacing: geo.size.width * 0.01) {
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["no_account"] ?? "¿No tienes una cuenta?")
                                         .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                         .foregroundColor(.black)

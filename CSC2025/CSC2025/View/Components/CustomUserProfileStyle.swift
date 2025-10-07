@@ -39,20 +39,20 @@ enum CustomUserProfileStyle {
 struct CustomUserProfile: View {
     let style: CustomUserProfileStyle
     
-    // MARK: - Location
     @State private var locationManager = CLLocationManager()
     @State private var location: String = "Ubicando..."
+    @State private var animateRadar = false
     
     var body: some View {
         switch style {
             
         // MARK: - 1. Tarjeta de bienvenida
         case .welcomeCard(let username, let borderColor, let textSize, let imageName):
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Image(imageName)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 50, height: 50)
+                    .frame(width: 45, height: 45)
                     .clipShape(Circle())
                 
                 VStack(alignment: .leading, spacing: 4) {
@@ -61,8 +61,9 @@ struct CustomUserProfile: View {
                         .foregroundColor(.primary)
                     
                     HStack {
-                        Image(systemName: "mappin.and.ellipse")
-                            .foregroundColor(.gray)
+                        Image("marcador")
+                            .resizable()
+                            .frame(width: 15, height: 13)
                         Text(location)
                             .font(.system(size: textSize - 4))
                             .foregroundColor(.gray)
@@ -70,27 +71,40 @@ struct CustomUserProfile: View {
                 }
             }
             .padding()
-            .background(Color.white)
             .overlay(
-                RoundedRectangle(cornerRadius: 30)
+                RoundedRectangle(cornerRadius: 40)
                     .stroke(borderColor, lineWidth: 2)
             )
-            .cornerRadius(30)
+            .cornerRadius(40)
             .onAppear { fetchLocation() }
         
-        // MARK: - 2. Aura con ondas concéntricas
+        // MARK: - 2. Aura rellena con animación suave tipo radar
         case .auraProfile(let imageName, let auraColors, let size):
             ZStack {
-                ForEach(0..<auraColors.count, id: \.self) { index in
+                Circle()
+                    .fill(auraColors.first?.opacity(0.4) ?? .clear)
+                    .frame(width: size * 1.1, height: size * 1.1)
+                ForEach(1..<auraColors.count, id: \.self) { index in
                     Circle()
-                        .fill(auraColors[index])
-                        .frame(width: size + CGFloat(index * 40),
-                               height: size + CGFloat(index * 40))
+                        .fill(auraColors[index].opacity(0.3))
+                        .frame(width: size * (1.3 + CGFloat(index) * 0.2),
+                               height: size * (1.3 + CGFloat(index) * 0.2))
+                        .scaleEffect(animateRadar ? 1.15 : 0.95)
+                        .animation(
+                            Animation.easeInOut(duration: 2)
+                                .repeatForever()
+                                .delay(Double(index) * 0.3),
+                            value: animateRadar
+                        )
                 }
                 Image(imageName)
                     .resizable()
                     .frame(width: size, height: size)
                     .clipShape(Circle())
+                    .shadow(color: .gray.opacity(0.3), radius: 8)
+            }
+            .onAppear {
+                animateRadar = true
             }
             
         // MARK: - 3. Círculo sólido
@@ -125,7 +139,7 @@ struct CustomUserProfile: View {
         }
     }
     
-    // MARK: - Función para obtener ubicación (estado)
+    // MARK: - Obtener ubicación
     func fetchLocation() {
         let manager = CLLocationManager()
         manager.requestWhenInUseAuthorization()
@@ -142,12 +156,14 @@ struct CustomUserProfile: View {
 }
 
 #Preview {
+    VStack(spacing: 40) {
         CustomUserProfile(
-            style: .welcomeCard(
-                username: "Andy",
-                borderColor: .green,
-                textSize: 18,
-                imageName: "Español"
+            style: .auraProfile(
+                imageName: "Español",
+                auraColors: [.blue, .cyan, .teal],
+                size: 100
             )
         )
+    }
+    .padding()
 }
