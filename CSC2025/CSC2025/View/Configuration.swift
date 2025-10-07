@@ -21,7 +21,6 @@ struct Configuration: View {
             ZStack {
                 Color.white
                 VStack(spacing: geo.size.height * 0.025) {
-                    
                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["config_title"] ?? "Configura tu experiencia")
                         .font(.custom("Poppins", size: geo.size.width * 0.065))
                         .bold()
