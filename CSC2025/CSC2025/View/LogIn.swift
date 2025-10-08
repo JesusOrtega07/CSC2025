@@ -7,8 +7,7 @@
 import SwiftUI
 
 struct LogIn: View {
-    @State private var email = ""
-    @State private var password = ""
+    @StateObject private var LoginVM = LogInViewModel()
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
@@ -20,7 +19,7 @@ struct LogIn: View {
                             VStack(spacing: geo.size.height * 0.02) {
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login_title"] ?? "Registro en MatchÜp")
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.055))
-                                    .foregroundColor(.black)
+                                     .foregroundColor(.black)
                                     .bold()
                                 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
@@ -37,7 +36,7 @@ struct LogIn: View {
 
                                 CustomTextField(
                                     placeholder: "ejemplo@gmail.com",
-                                    text: $email,
+                                    text:$LoginVM.email,
                                     type: .normal,
                                     backgroundColor: .white,
                                     foregroundColor: .black,
@@ -56,7 +55,7 @@ struct LogIn: View {
 
                                 CustomTextField(
                                     placeholder: "********",
-                                    text: $password,
+                                    text: $LoginVM.password,
                                     type: .secure,
                                     backgroundColor: .white,
                                     foregroundColor: .black,
@@ -70,7 +69,7 @@ struct LogIn: View {
 
                                 CustomButton(
                                     action: {
-                                        print("Login con email: \(email), password: \(password)")
+                                        LoginVM.login()
                                     },
                                     style: .standard(
                                         fontColor: .white,
@@ -83,7 +82,7 @@ struct LogIn: View {
                                     )
                                 )
 
-                                HStack(spacing: geo.size.width * -0) {
+                                HStack(spacing: geo.size.width * 0.01) {
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["no_account"] ?? "¿No tienes una cuenta?")
                                         .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                         .foregroundColor(.black)
