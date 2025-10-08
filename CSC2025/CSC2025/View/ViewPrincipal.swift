@@ -38,20 +38,24 @@ struct ViewPrincipal: View {
                         Spacer()
                     }.padding(.trailing, geo.size.height * 0.02)
                 }
+                Eslogan(
+                    imageNames: ["nous26","somos26", "we are"],
+                    size: 250,
+                    duration: 2.5
+                ).position(x: geo.size.width / 2, y: geo.size.height * 0.15)
  
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 25) {
+                    VStack(spacing: 20) {
                         SearchBarComponent()
                             .padding(.top, geo.size.height * 0.02)
-                            .padding(.bottom, geo.size.height * 0.04)
+                            .padding(.bottom, geo.size.height * 0.03)
                         Text("Conecta con:")
                             .font(.custom("PoppinsSB", size: geo.size.width * 0.070))
                             .foregroundColor(.black)
                             .bold()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
-                        
-
+                    
                         HStack(spacing: 12) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
                                 CustomButton(
@@ -110,6 +114,8 @@ struct ViewPrincipal: View {
                     .padding(.bottom, geo.size.height * 0.50)
                 }
                 .padding(.top, geo.size.height * 0.19)
+                
+                CustomTabView()
             }
         }
     }

@@ -44,7 +44,7 @@ struct Eslogan: View {
 
 #Preview {
     Eslogan(
-        imageNames: ["7", "9"],
+        imageNames: ["nous26","somos26", "we are"],
         size: 400,
         duration: 1.5
     )
