@@ -64,7 +64,7 @@ let infoIdiomas: [IdiomStruct] = [
     IdiomStruct(
         idioma: .portugues,
         nombre: "Português",
-        imageName: "bandera_pt",
+        imageName: "Portugues",
         traducciones: [
             "login": "Entrar",
             "register": "Registrar",
@@ -120,7 +120,7 @@ let infoIdiomas: [IdiomStruct] = [
     IdiomStruct(
         idioma: .chinoMandarin,
         nombre: "中文",
-        imageName: "bandera_cn",
+        imageName: "ChinoM",
         traducciones: [
             "login": "登录",
             "register": "注册",
