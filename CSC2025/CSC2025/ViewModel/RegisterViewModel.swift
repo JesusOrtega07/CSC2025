@@ -2,24 +2,32 @@
 //  RegisterViewModel.swift
 //  CSC2025
 //
-//  Created by Dan Figueroa on 07/10/25.
+//  Created by Dan Figueroa on 09/10/25.
 //
-import Foundation
+
+import SwiftUI
 internal import Combine
 
 class RegisterViewModel: ObservableObject {
-    @Published var name = ""
-    @Published var email = ""
-    @Published var password = ""
-    @Published var hasDisability = false
-    @Published var acceptedTerms = false
-    @Published var showConfiguration = false
+    @Published var name: String = ""
+    @Published var email: String = ""
+    @Published var password: String = ""
+    @Published var hasDisability: Bool = false
+    @Published var acceptedTerms: Bool = false
+    @Published var showConfiguration: Bool = false
     
     func register() {
-        guard !name.isEmpty, !email.isEmpty, !password.isEmpty else {
-            print("Campos vacíos")
-            return
+        print("""
+        Registro:
+        Nombre: \(name)
+        Email: \(email)
+        Password: \(password)
+        Tiene discapacidad: \(hasDisability)
+        Aceptó términos: \(acceptedTerms)
+        """)
+        
+        if hasDisability {
+            showConfiguration = true
         }
-        print("Registro con email: \(email), password: \(password), discapacidad: \(hasDisability)")
     }
 }

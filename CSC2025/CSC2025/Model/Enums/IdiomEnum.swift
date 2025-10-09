@@ -18,9 +18,9 @@ enum IdiomasEnum: String, CaseIterable {
         switch self {
         case .español: return "Español"
         case .ingles: return "Ingles"
-        case .portugues: return "bandera_pt"
+        case .portugues: return "Portugues"
         case .frances: return "Frances"
-        case .chinoMandarin: return "bandera_cn"
+        case .chinoMandarin: return "ChinoM"
         }
     }
 }

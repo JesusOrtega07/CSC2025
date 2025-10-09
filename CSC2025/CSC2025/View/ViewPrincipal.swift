@@ -7,25 +7,24 @@
 import SwiftUI
 
 struct ViewPrincipal: View {
-    @StateObject private var ViewPVM = ViewPrincipalViewModel()
+    @StateObject private var viewModel = ViewPrincipalViewModel()
     @EnvironmentObject var languageManager: LanguageManager
-    
     var body: some View {
         GeometryReader { geo in
             ZStack {
 
                 Color.moradoMexicano.opacity(0.11)
                     .ignoresSafeArea()
-                HStack (spacing: -200){
+
+                HStack (spacing: -200) {
                     CustomUserProfile(
                         style: .welcomeCard(
-                            username: ViewPVM.username,
+                            username: viewModel.username,
                             borderColor: .verdeMexicano,
                             textSize: 18,
-                            imageName: ViewPVM.userImage
+                            imageName: viewModel.userImage
                         )
                     )
-
                     .padding(.bottom, geo.size.height * 0.9)
                     .padding(.leading, geo.size.height * 0.02)
                     
@@ -38,33 +37,38 @@ struct ViewPrincipal: View {
                         Spacer()
                     }.padding(.trailing, geo.size.height * 0.02)
                 }
+                
                 Eslogan(
                     imageNames: ["nous26","somos26", "we are"],
                     size: 250,
                     duration: 2.5
                 ).position(x: geo.size.width / 2, y: geo.size.height * 0.15)
- 
+
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                         SearchBarComponent()
                             .padding(.top, geo.size.height * 0.02)
                             .padding(.bottom, geo.size.height * 0.03)
+
                         Text("Conecta con:")
-                            .font(.custom("PoppinsSB", size: geo.size.width * 0.070))
+                            .font(.custom("Poppins-Bold", size: geo.size.width * 0.070))
                             .foregroundColor(.black)
                             .bold()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
                     
-                        HStack(spacing: 12) {
+                        HStack(spacing: 5) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
                                 CustomButton(
                                     action: {
-                                        ViewPVM.changeFilter(to: title)
+                                        viewModel.selectFilter(title)
                                     },
                                     style: .standard(
-                                        fontColor: ViewPVM.selectedFilter == title ? .white : .black,
-                                        backgroundColor:ViewPVM.selectedFilter == title ? .moradoMexicano : .moradoMexicano.opacity(0.009),
+                                        fontColor: viewModel.selectedFilter == title ? .white : .black,
+                                        backgroundColor: viewModel.selectedFilter == title
+                                            ? .moradoMexicano
+                                            : .moradoMexicano.opacity(0.009),
+
                                         buttonName: title,
                                         fontName: "Poppins",
                                         fontSize: 12,
@@ -72,7 +76,7 @@ struct ViewPrincipal: View {
                                         height: 26
                                     )
                                 )
-                                .animation(.easeInOut(duration: 0.3), value: ViewPVM.selectedFilter)
+                                .animation(.easeInOut(duration: 0.3), value: viewModel.selectedFilter)
                             }
                         }
                         .padding(.top, 5)
@@ -80,11 +84,11 @@ struct ViewPrincipal: View {
                         ZStack {
                             CustomUserProfile(
                                 style: .auraProfile(
-                                    imageName: ViewPVM.userImage,
+                                    imageName: viewModel.userImage,
                                     auraColors: [
-                                        .verdeMexicano.opacity(0.9),
-                                        .verdeMexicano.opacity(0.7),
-                                        .verdeMexicano.opacity(0.5)
+                                        .verdeMexicano,
+                                        .verdeMexicano.opacity(0.8),
+                                        .verdeMexicano.opacity(0.6)
                                     ],
                                     size: geo.size.width * 0.45
                                 )
@@ -93,7 +97,7 @@ struct ViewPrincipal: View {
                             VStack {
                                 Spacer()
                                 CustomButton(
-                                    action: { print("Explorar") },
+                                    action: { viewModel.exploreButtonTapped() },
                                     style: .standard(
                                         fontColor: .white,
                                         backgroundColor: .moradoMexicano,
@@ -108,10 +112,73 @@ struct ViewPrincipal: View {
                             }
                         }
                         .frame(height: geo.size.width * 0.65)
-                        .padding(.top, geo.size.height * 0.03)
+                        .padding(.bottom, geo.size.height * 0.03)
+
+                        VStack(alignment: .leading, spacing: 15) {
+                            Text("Descubre más")
+                                .font(.custom("Poppins-Bold", size: geo.size.width * 0.060))
+                                .foregroundColor(.black)
+                                .bold()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, geo.size.width * 0.05)
+                            
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 15) {
+                                    ForEach(viewModel.featureItems.indices, id: \.self) { index in
+                                        let item = viewModel.featureItems[index]
+                                        CustomRectangle(
+                                            estilo: .info(
+                                                imagen: item.imagen,
+                                                texto: item.texto,
+                                                fondo: item.fondo,
+                                                tamaño: CGSize(width: 280, height: 120),
+                                                action: { viewModel.handleFeatureSelection(index) }
+                                            )
+                                        )
+                                    }
+                                }
+                                .padding(.horizontal, geo.size.width * 0.05)
+                                .padding(.vertical, 20)
+                            }
+
+                            Text("Partidos")
+                                .font(.custom("Poppins-Bold", size: geo.size.width * 0.060))
+                                .foregroundColor(.black)
+                                .bold()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, geo.size.width * 0.05)
+                            
+                            CustomRectangle(
+                                estilo: .partidos(
+                                    partidos: [
+                                        CustomRectangle.Partido(
+                                            equipoLocal: "Español",
+                                            equipoVisitante: "Frances",
+                                            action: { viewModel.handlePartidoSelection(local: "Español", visitante: "Frances") }
+                                        ),
+                                        CustomRectangle.Partido(
+                                            equipoLocal: "Español",
+                                            equipoVisitante: "ChinoM",
+                                            action: { viewModel.handlePartidoSelection(local: "Español", visitante: "ChinoM") }
+                                        ),
+                                        CustomRectangle.Partido(
+                                            equipoLocal: "Portugues",
+                                            equipoVisitante: "Ingles",
+                                            action: { viewModel.handlePartidoSelection(local: "Portugues", visitante: "Ingles") }
+                                        )
+                                    ],
+                                    fondo: Color.moradoMexicano,
+                                    tamaño: CGSize(width: 370, height: 130),
+                                    onPartidoSelected: { partido in
+                                        viewModel.handlePartidoSelection(local: partido.equipoLocal, visitante: partido.equipoVisitante)
+                                    }
+                                )
+                            )
+                            .padding(.horizontal, geo.size.width * 0.05)
+                        }
                     }
                     .frame(width: geo.size.width)
-                    .padding(.bottom, geo.size.height * 0.50)
+                    .padding(.bottom, geo.size.height * 0.10)
                 }
                 .padding(.top, geo.size.height * 0.19)
                 
@@ -120,6 +187,7 @@ struct ViewPrincipal: View {
         }
     }
 }
+
 
 #Preview {
     ViewPrincipal()
