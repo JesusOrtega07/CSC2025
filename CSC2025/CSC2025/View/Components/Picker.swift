@@ -9,7 +9,7 @@ struct LanguagePicker: View {
     @State private var expanded: Bool = false
     
     var body: some View {
-        VStack(alignment: .trailing) {
+        VStack(alignment: .center) {
             Button(action: { withAnimation { expanded.toggle() } }) {
                 VStack(spacing: 5) {
                     Image(selectedLanguage.imageName)
@@ -28,7 +28,7 @@ struct LanguagePicker: View {
             }
             
             if expanded {
-                VStack(alignment: .trailing, spacing: 5) {
+                VStack(alignment: .center, spacing: 5) {
                     ForEach(IdiomasEnum.allCases, id: \.self) { lang in
                         Button(action: {
                             selectedLanguage = lang

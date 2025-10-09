@@ -8,12 +8,10 @@
 import SwiftUI
 import SwiftUI
 
+import SwiftUI
+
 struct Configuration: View {
-    @State private var voiceOver = false
-    @State private var subtitulos = false
-    @State private var comunicacionTexto = false
-    @State private var controlVoz = false
-    @State private var noNecesito = true
+    @StateObject private var viewModel = ConfigurationViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     
     var body: some View {
@@ -29,7 +27,6 @@ struct Configuration: View {
                         .padding(.bottom, geo.size.height * 0.025)
                         .fixedSize(horizontal: false, vertical: true)
                     
-                    
                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["config_subtitle"] ?? "Selecciona lo que necesites. Siempre podrás cambiarlo.")
                         .font(.custom("Poppins", size: geo.size.width * 0.035))
                         .foregroundColor(.black)
@@ -38,47 +35,21 @@ struct Configuration: View {
                         .padding(.bottom, geo.size.height * 0.025)
                         .fixedSize(horizontal: false, vertical: true)
                     
-                    AccessibilityOption(
-                        imageName: "voiceover",
-                        key: "voiceover",
-                        isOn: $voiceOver
-                    )
-                    .environmentObject(languageManager)
-                    
-                    AccessibilityOption(
-                        imageName: nil,
-                        key: "subtitles",
-                        isOn: $subtitulos
-                    )
-                    .environmentObject(languageManager)
-                    
-                    AccessibilityOption(
-                        imageName: nil,
-                        key: "text_communication",
-                        isOn: $comunicacionTexto
-                    )
-                    .environmentObject(languageManager)
-                    
-                    AccessibilityOption(
-                        imageName: nil,
-                        key: "voice_control",
-                        isOn: $controlVoz
-                    )
-                    .environmentObject(languageManager)
-                    
-                    AccessibilityOption(
-                        imageName: nil,
-                        key: "no_need",
-                        isOn: $noNecesito
-                    )
-                    .environmentObject(languageManager)
+                    AccessibilityOption(imageName: "voiceover", key: "voiceover", isOn: $viewModel.voiceOver)
+                        .environmentObject(languageManager)
+                    AccessibilityOption(imageName: nil, key: "subtitles", isOn: $viewModel.subtitulos)
+                        .environmentObject(languageManager)
+                    AccessibilityOption(imageName: nil, key: "text_communication", isOn: $viewModel.comunicacionTexto)
+                        .environmentObject(languageManager)
+                    AccessibilityOption(imageName: nil, key: "voice_control", isOn: $viewModel.controlVoz)
+                        .environmentObject(languageManager)
+                    AccessibilityOption(imageName: nil, key: "no_need", isOn: $viewModel.noNecesito)
+                        .environmentObject(languageManager)
                     
                     Spacer()
                     
                     CustomButton(
-                        action: {
-                            print("Configuración guardada")
-                        },
+                        action: { viewModel.saveConfiguration() },
                         style: .standard(
                             fontColor: .white,
                             backgroundColor: .verdeMexicano,

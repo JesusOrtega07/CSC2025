@@ -4,16 +4,12 @@
 //
 //  Created by Dan Figueroa on 03/10/25.
 //
+
 import SwiftUI
 
 struct Register: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var email = ""
-    @State private var password = ""
-    @State private var hasDisability = false
-    @State private var acceptedTerms = false
-    @State private var showConfiguration = false
+    @StateObject private var viewModel = RegisterViewModel()
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
@@ -42,7 +38,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name_placeholder"] ?? "Johana Meliza Aguilar",
-                                text: $name,
+                                text: $viewModel.name,
                                 type: .normal,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -62,7 +58,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: "ejemplo@gmail.com",
-                                text: $email,
+                                text: $viewModel.email,
                                 type: .normal,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -82,7 +78,7 @@ struct Register: View {
 
                             CustomTextField(
                                 placeholder: "********",
-                                text: $password,
+                                text: $viewModel.password,
                                 type: .secure,
                                 backgroundColor: .white,
                                 foregroundColor: .black,
@@ -103,26 +99,26 @@ struct Register: View {
 
                                 Spacer()
 
-                                Toggle("", isOn: $hasDisability)
-                                                                    .labelsHidden()
-                                                                    .tint(.verdeMexicano)
-                                                                    .onChange(of: hasDisability) { newValue in
-                                                                        if newValue {
-                                                                            showConfiguration = true                                   }
-                                                                    }
+                                Toggle("", isOn: $viewModel.hasDisability)
+                                    .labelsHidden()
+                                    .tint(.verdeMexicano)
+                                    .onChange(of: viewModel.hasDisability) { newValue in
+                                        if newValue {
+                                            viewModel.showConfiguration = true
+                                        }
+                                    }
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
-                            .padding(.top, geo.size.width * 0.01)
-                            .padding(.bottom, geo.size.width * 0.01)
-                            
+                            .padding(.vertical, geo.size.width * 0.01)
+
                             HStack(spacing: 10) {
                                 Button(action: {
-                                    acceptedTerms.toggle()
+                                    viewModel.acceptedTerms.toggle()
                                 }) {
-                                    Image(systemName: acceptedTerms ? "checkmark.square.fill" : "square")
+                                    Image(systemName: viewModel.acceptedTerms ? "checkmark.square.fill" : "square")
                                         .resizable()
                                         .frame(width: 24, height: 24)
-                                        .foregroundColor(acceptedTerms ? .verdeMexicano : .gray)
+                                        .foregroundColor(viewModel.acceptedTerms ? .verdeMexicano : .gray)
                                 }
                                 .buttonStyle(PlainButtonStyle())
 
@@ -130,15 +126,15 @@ struct Register: View {
                                     .font(.custom("Rammetto One", size: geo.size.width * 0.028))
                                     .foregroundColor(.black)
                                     .onTapGesture {
-                                        acceptedTerms.toggle()
+                                        viewModel.acceptedTerms.toggle()
                                     }
                             }
                             .padding(.horizontal, geo.size.width * 0.08)
                             .padding(.bottom, geo.size.width * 0.03)
-                            
+
                             CustomButton(
                                 action: {
-                                    print("Registro con email: \(email), password: \(password), discapacidad: \(hasDisability)")
+                                    viewModel.register()
                                 },
                                 style: .standard(
                                     fontColor: .white,
@@ -149,7 +145,8 @@ struct Register: View {
                                     width: geo.size.width * 0.45,
                                     height: geo.size.height * 0.06
                                 )
-                            ).disabled(!acceptedTerms)
+                            )
+                            .disabled(!viewModel.acceptedTerms)
                         }
                     )
                     .foregroundColor(.white)
@@ -158,7 +155,7 @@ struct Register: View {
                     .cornerRadius(geo.size.width * 0.07)
                     .position(x: geo.size.width / 2,
                               y: geo.size.height * 0.39)
-
+                
                 Logo(
                     imageName: "mascotaMex",
                     title: "MatchÜp",
@@ -171,11 +168,11 @@ struct Register: View {
                     animationEnabled: true
                 )
                 .position(x: geo.size.width * 0.23, y: geo.size.height * 0.90)
-                .sheet(isPresented: $showConfiguration) {
-                                Configuration()
-                                    .environmentObject(languageManager)
-                                    .presentationDetents([ .large])
-                }
+            }
+            .sheet(isPresented: $viewModel.showConfiguration) {
+                Configuration()
+                    .environmentObject(languageManager)
+                    .presentationDetents([.large])
             }
         }
     }

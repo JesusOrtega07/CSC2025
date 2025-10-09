@@ -4,17 +4,16 @@
 //
 //  Created by Dan Figueroa on 03/10/25.
 //
+
 import SwiftUI
 
 struct LogIn: View {
-    @State private var email = ""
-    @State private var password = ""
-    @State private var isLoggedIn = false
+    @StateObject private var viewModel = LogInViewModel()
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
         NavigationStack {
-            if isLoggedIn {
+            if viewModel.isLoggedIn {
                 ViewPrincipal()
                     .environmentObject(languageManager)
                     .transition(.move(edge: .trailing))
@@ -43,7 +42,7 @@ struct LogIn: View {
 
                                     CustomTextField(
                                         placeholder: "ejemplo@gmail.com",
-                                        text: $email,
+                                        text: $viewModel.email,
                                         type: .normal,
                                         backgroundColor: .white,
                                         foregroundColor: .black,
@@ -62,7 +61,7 @@ struct LogIn: View {
 
                                     CustomTextField(
                                         placeholder: "********",
-                                        text: $password,
+                                        text: $viewModel.password,
                                         type: .secure,
                                         backgroundColor: .white,
                                         foregroundColor: .black,
@@ -75,12 +74,7 @@ struct LogIn: View {
                                     .padding(.bottom, geo.size.width * 0.05)
 
                                     CustomButton(
-                                        action: {
-                                            print("Login con email: \(email), password: \(password)")
-                                            withAnimation(.easeInOut) {
-                                                isLoggedIn = true
-                                            }
-                                        },
+                                        action: { viewModel.login() },
                                         style: .standard(
                                             fontColor: .white,
                                             backgroundColor: .verdeMexicano,
@@ -98,7 +92,7 @@ struct LogIn: View {
                                             .foregroundColor(.black)
 
                                         NavigationLink(destination: Register()) {
-                                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "UNETE")
+                                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "ÚNETE")
                                                 .font(.custom("Rammetto One", size: geo.size.width * 0.030))
                                                 .foregroundColor(.moradoMexicano)
                                         }
@@ -122,7 +116,7 @@ struct LogIn: View {
                             animationEnabled: true
                         )
                         .position(x: geo.size.width * 0.42, y: geo.size.height * 0.17)
-                        
+                    
                         VStack {
                             HStack {
                                 Spacer()
@@ -138,6 +132,7 @@ struct LogIn: View {
         }
     }
 }
+
 #Preview {
     LogIn()
         .environmentObject(LanguageManager())
