@@ -3,12 +3,6 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 08/10/25.
-//
-//  Rectangle.swift
-//  CSC2025
-//
-//  Created by Dan Figueroa on 08/10/25.
-//
 
 import SwiftUI
 
