@@ -12,7 +12,7 @@ enum CustomButtonStyle {
     case image(imageName: String, width: CGFloat, height: CGFloat)
     case viewStruct(view: AnyView, width: CGFloat, height: CGFloat)
     case smallImage(imageName: String, width: CGFloat, height: CGFloat)
-    case textOnly(text: String, fontColor: Color, fontName: String, fontSize: CGFloat) // 👈 nuevo
+    case textOnly(text: String, fontColor: Color, fontName: String, fontSize: CGFloat)
 }
 
 struct CustomButton: View {

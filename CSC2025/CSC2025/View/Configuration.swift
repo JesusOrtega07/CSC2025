@@ -4,8 +4,6 @@
 //
 //  Created by Dan Figueroa on 04/10/25.
 //
-
-import SwiftUI
 import SwiftUI
 
 import SwiftUI
@@ -33,7 +31,6 @@ struct Configuration: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, geo.size.width * 0.08)
                         .padding(.bottom, geo.size.height * 0.025)
-                        .fixedSize(horizontal: false, vertical: true)
                     
                     AccessibilityOption(imageName: "voiceover", key: "voiceover", isOn: $viewModel.voiceOver)
                         .environmentObject(languageManager)
@@ -68,6 +65,7 @@ struct Configuration: View {
         }
     }
 }
+
 
 #Preview {
     Configuration()

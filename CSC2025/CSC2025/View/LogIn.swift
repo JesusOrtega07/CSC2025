@@ -72,7 +72,6 @@ struct LogIn: View {
                                     .padding(.horizontal)
                                     .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
                                     .padding(.bottom, geo.size.width * 0.05)
-
                                     CustomButton(
                                         action: { viewModel.login() },
                                         style: .standard(

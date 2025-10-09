@@ -3,16 +3,16 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 06/10/25.
-//
+
 import SwiftUI
 
 struct ViewPrincipal: View {
     @StateObject private var viewModel = ViewPrincipalViewModel()
     @EnvironmentObject var languageManager: LanguageManager
-
     var body: some View {
         GeometryReader { geo in
             ZStack {
+
                 Color.moradoMexicano.opacity(0.11)
                     .ignoresSafeArea()
 
@@ -43,13 +43,13 @@ struct ViewPrincipal: View {
                     size: 250,
                     duration: 2.5
                 ).position(x: geo.size.width / 2, y: geo.size.height * 0.15)
-     
+
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                         SearchBarComponent()
                             .padding(.top, geo.size.height * 0.02)
                             .padding(.bottom, geo.size.height * 0.03)
-                        
+
                         Text("Conecta con:")
                             .font(.custom("Poppins-Bold", size: geo.size.width * 0.070))
                             .foregroundColor(.black)
@@ -68,6 +68,7 @@ struct ViewPrincipal: View {
                                         backgroundColor: viewModel.selectedFilter == title
                                             ? .moradoMexicano
                                             : .moradoMexicano.opacity(0.009),
+
                                         buttonName: title,
                                         fontName: "Poppins",
                                         fontSize: 12,

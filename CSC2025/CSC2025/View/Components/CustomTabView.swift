@@ -31,7 +31,6 @@ struct CustomTabView: View {
     var body: some View {
         VStack {
             Spacer()
-
             HStack(spacing: 30) {
                 ForEach(Tab.allCases, id: \.self) { tab in
                     Button(action: {
@@ -116,6 +115,5 @@ struct CustomTabView: View {
 }
 
 #Preview {
-    
         CustomTabView()
 }
