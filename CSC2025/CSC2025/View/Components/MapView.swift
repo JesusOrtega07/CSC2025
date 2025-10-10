@@ -11,7 +11,6 @@ struct MapView: View {
     @StateObject private var locationManager = LocationManager()
     @State private var hasCenteredInitially = false
     
-    // Coordenada por defecto que no se usará si tenemos ubicación real
     private let defaultCoordinate = CLLocationCoordinate2D(latitude: 0, longitude: 0)
     
     var body: some View {
@@ -23,7 +22,6 @@ struct MapView: View {
             )
             .edgesIgnoringSafeArea(.all)
             
-            // Botón para volver a tu ubicación
             VStack {
                 Spacer()
                 HStack {
@@ -31,7 +29,6 @@ struct MapView: View {
                     Button(action: {
                         if let userLocation = locationManager.userLocation {
                             hasCenteredInitially = false
-                            // Forzar una actualización
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                                 hasCenteredInitially = false
                             }
@@ -62,6 +59,48 @@ struct MapView: View {
     }
 }
 
+// MARK: - AuraAnnotationView para mostrar el CustomUserProfile en el mapa
+class AuraAnnotationView: MKAnnotationView {
+    private var hostingController: UIHostingController<CustomUserProfile>?
+    
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        self.frame = CGRect(x: 0, y: 0, width: 80, height: 80)
+        self.backgroundColor = .clear
+        setupAuraView()
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupAuraView()
+    }
+    
+    private func setupAuraView() {
+        let auraProfile = CustomUserProfile(
+            style: .auraProfile(
+                imageName: "memoji6",
+                auraColors: [.blue, .purple, .cyan],
+                size: 40
+            )
+        )
+        
+        let hostingController = UIHostingController(rootView: auraProfile)
+        hostingController.view.backgroundColor = .clear
+        hostingController.view.frame = self.bounds
+        
+        self.addSubview(hostingController.view)
+        self.hostingController = hostingController
+    }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        hostingController?.willMove(toParent: nil)
+        hostingController?.view.removeFromSuperview()
+        hostingController = nil
+        setupAuraView()
+    }
+}
+
 struct Map3DView: UIViewRepresentable {
     var coordinate: CLLocationCoordinate2D
     var showUserLocation: Bool = true
@@ -71,8 +110,7 @@ struct Map3DView: UIViewRepresentable {
         let mapView = MKMapView()
         mapView.showsUserLocation = false
         mapView.delegate = context.coordinator
-        
-        // Configuración completa para navegación libre
+    
         mapView.isScrollEnabled = true
         mapView.isZoomEnabled = true
         mapView.isRotateEnabled = true
@@ -84,10 +122,8 @@ struct Map3DView: UIViewRepresentable {
     }
     
     func updateUIView(_ uiView: MKMapView, context: Context) {
-        // Actualizar anotaciones
         updateAnnotations(on: uiView)
-        
-        // Centrar solo si es la primera vez y tenemos una ubicación válida (no 0,0)
+
         let isValidCoordinate = coordinate.latitude != 0 && coordinate.longitude != 0
         
         if !hasCenteredInitially && isValidCoordinate {
@@ -128,20 +164,14 @@ struct Map3DView: UIViewRepresentable {
                 return nil
             }
             
-            let identifier = "CustomUserLocation"
+            let identifier = "AuraAnnotation"
             var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
             
             if annotationView == nil {
-                annotationView = MKAnnotationView(annotation: annotation, reuseIdentifier: identifier)
+                annotationView = AuraAnnotationView(annotation: annotation, reuseIdentifier: identifier)
                 annotationView?.canShowCallout = true
             } else {
                 annotationView?.annotation = annotation
-            }
-
-            if let image = UIImage(named:"memoji6") {
-                annotationView?.image = image
-                annotationView?.tintColor = .systemBlue
-                annotationView?.frame.size = CGSize(width: 70, height: 70)
             }
             
             return annotationView
