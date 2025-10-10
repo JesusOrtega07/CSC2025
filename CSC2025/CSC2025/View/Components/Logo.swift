@@ -51,7 +51,7 @@ struct Logo: View {
                     }
                 
                 Text(title)
-                    .font(.custom("Rammetto One", size: fontSize))
+                    .font(.custom(FontUtility.rammetto.name, size: fontSize))
                     .foregroundColor(titleColor)
                     .bold()
             }
@@ -78,7 +78,7 @@ struct Logo: View {
                     }
                 
                 Text(title)
-                    .font(.custom("Rammetto One", size: fontSize))
+                    .font(.custom(FontUtility.rammetto.name, size: fontSize))
                     .foregroundColor(titleColor)
                     .bold()
                     .multilineTextAlignment(alignment == .leading ? .leading :

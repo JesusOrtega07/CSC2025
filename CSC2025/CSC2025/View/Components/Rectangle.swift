@@ -139,14 +139,14 @@ struct CustomRectangle: View {
 
                         HStack {
                             Text("Creado por: \(creador)")
-                                .font(.custom("Poppins-Regular", size: 14))
+                                .font(.custom(FontUtility.regular.name, size: 14))
                                 .foregroundColor(.white.opacity(0.9))
                             
                             Spacer()
                             
                             HStack(spacing: 6) {
                                 Text("#Funny")
-                                    .font(.custom("Poppins-Regular", size: 12))
+                                    .font(.custom(FontUtility.regular.name, size: 12))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
@@ -154,7 +154,7 @@ struct CustomRectangle: View {
                                     .cornerRadius(8)
                                 
                                 Text("#Amables")
-                                    .font(.custom("Poppins-Regular", size: 12))
+                                    .font(.custom(FontUtility.regular.name, size: 12))
                                     .foregroundColor(.white)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
