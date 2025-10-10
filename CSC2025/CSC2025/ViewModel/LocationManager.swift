@@ -61,7 +61,6 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         print("🔐 Estado de autorización: \(manager.authorizationStatus.rawValue)")
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
-            print("✅ Permiso concedido, iniciando ubicación...")
             startUpdatingLocation()
         case .denied, .restricted:
             print("❌ Permiso de ubicación denegado")

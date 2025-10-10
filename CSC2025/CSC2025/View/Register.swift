@@ -13,8 +13,8 @@ struct Register: View {
 
     var body: some View {
         if viewModel.isLoggedIn {
-            ViewPrincipal()
-                .environmentObject(languageManager)
+            CustomTabView()
+                .environmentObject(LanguageManager())
                 .transition(.move(edge: .trailing))
         } else {
             BackgroundView(imageName: "fondoMex") { geo in

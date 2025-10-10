@@ -135,7 +135,7 @@ struct ViewPrincipal: View {
                                         ChatView()
                                     }
                                     .fullScreenCover(isPresented: $viewModel.showMapView) {
-                                        MapView()
+                                        ExplorarView()
                                     }
                                 }
                                 .padding(.horizontal, geo.size.width * 0.05)
@@ -182,8 +182,6 @@ struct ViewPrincipal: View {
                     .padding(.bottom, geo.size.height * 0.10)
                 }
                 .padding(.top, geo.size.height * 0.19)
-                
-                CustomTabView()
             }
         }
     }

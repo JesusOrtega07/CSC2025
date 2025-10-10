@@ -42,17 +42,15 @@ struct MapView: View {
                             .shadow(radius: 4)
                     }
                     .padding(.trailing, 20)
-                    .padding(.bottom, 30)
+                    .padding(.bottom, 60)
                 }
             }
         }
         .onAppear {
-            print("🎯 MapView apareció, solicitando ubicación...")
             locationManager.requestLocationPermission()
         }
         .onChange(of: locationManager.userLocation != nil) { hasLocation in
             if hasLocation && !hasCenteredInitially {
-                print("🎯 Primera ubicación obtenida, centrando mapa...")
                 hasCenteredInitially = false
             }
         }
@@ -127,8 +125,6 @@ struct Map3DView: UIViewRepresentable {
         let isValidCoordinate = coordinate.latitude != 0 && coordinate.longitude != 0
         
         if !hasCenteredInitially && isValidCoordinate {
-            print("🗺️ Centrando mapa en: \(coordinate.latitude), \(coordinate.longitude)")
-            centerMap(on: uiView, coordinate: coordinate)
             hasCenteredInitially = true
         }
     }
