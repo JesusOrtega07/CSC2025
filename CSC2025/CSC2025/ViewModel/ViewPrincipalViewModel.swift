@@ -13,6 +13,7 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var userImage: String
     @Published var selectedFilter: String
     @Published var showChatView: Bool = false
+    @Published var showMapView: Bool = false
     @Published var featureItems: [FeatureItem]
 
     init(
@@ -57,6 +58,8 @@ class ViewPrincipalViewModel: ObservableObject {
         
         if index == 1 {
             showChatView = true
+        }else if index == 2{
+            showMapView = true
         }
     }
 
