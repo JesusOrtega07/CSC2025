@@ -1,64 +1,16 @@
 //
-//  CustomTabView.swift
+//  CustomTabBarView.swift
 //  CSC2025
 //
 //  Created by Dan Figueroa on 07/10/25.
 //
 import SwiftUI
 
-struct CustomTabView: View {
-    @State private var selectedTab: Tab = .inicio
-    @Namespace private var animation
-    @State var selectedSideMenuTab = 0
-    @EnvironmentObject var languageManager: LanguageManager
-    
-    enum Tab: String, CaseIterable {
-        case inicio = "Inicio"
-        case explorar = "Explorar"
-        case grupos = "Clubes"
-        case partidos = "Partidos"
-        case perfil = "Perfil"
-        
-        var iconName: String {
-            switch self {
-            case .inicio: return "house.fill"
-            case .explorar: return "mappin.and.ellipse.circle.fill"
-            case .grupos: return "person.3.fill"
-            case .partidos: return "soccerball"
-            case .perfil: return "person.crop.circle"
-            }
-        }
-    }
+struct CustomTabBarView: View {
+    @Binding var selectedTab: Tab
+    var animation: Namespace.ID
     
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Group {
-                    switch selectedTab {
-                    case .inicio:
-                        ViewPrincipal()
-                            .environmentObject(languageManager)
-                    case .explorar:
-                        ExplorarView()
-                    case .grupos:
-                        ExplorarView()
-                    case .partidos:
-                        ExplorarView()
-                    case .perfil:
-                        ExplorarView()
-                    }
-                }
-                .frame(width: geo.size.width, height: geo.size.height)
-                VStack {
-                    Spacer()
-                    tabBarView
-                }
-                .position(x: geo.size.width * 0.5, y: geo.size.height * 0.53)
-            }
-        }
-    }
-    
-    private var tabBarView: some View {
         HStack(spacing: 23) {
             ForEach(Tab.allCases, id: \.self) { tab in
                 Button(action: {
@@ -101,7 +53,6 @@ struct CustomTabView: View {
                                 .scaleEffect(selectedTab == tab ? 1.25 : 1.0)
                                 .shadow(color: selectedTab == tab ? .white.opacity(0.5) : .clear, radius: 8)
                                 .animation(.easeInOut(duration: 0.25), value: selectedTab)
-                                
                         }
                         
                         Text(tab.rawValue)
@@ -124,9 +75,4 @@ struct CustomTabView: View {
         )
         .padding(.horizontal, 18)
     }
-}
-
-#Preview {
-    CustomTabView()
-        .environmentObject(LanguageManager())
 }
