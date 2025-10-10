@@ -21,6 +21,8 @@ struct CustomTextField: View {
     var tittleColor: Color
     var cornerRadius: CGFloat
     var height: CGFloat
+    var width: CGFloat
+    
     
     @FocusState private var isFocused: Bool
     @State private var isPasswordVisible: Bool = false
@@ -66,7 +68,7 @@ struct CustomTextField: View {
             }
             .textFieldStyle(.plain)
             .padding()
-            .frame(maxWidth: .infinity)
+            .frame(width: width, height: height)
             .background(backgroundColor)
             .cornerRadius(cornerRadius)
             .font(.headline)
@@ -88,7 +90,8 @@ struct CustomTextField: View {
             foregroundColor: .black,
             tittleColor: .black,
             cornerRadius: 10,
-            height: 40
+            height: 45,
+            width: 250
         )
         
         CustomTextField(
@@ -99,7 +102,8 @@ struct CustomTextField: View {
             foregroundColor: .black,
             tittleColor: .black,
             cornerRadius: 10,
-            height: 40
+            height: 40,
+            width: 20
         )
     }
     .padding(.horizontal)

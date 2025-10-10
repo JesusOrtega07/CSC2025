@@ -12,6 +12,7 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var username: String
     @Published var userImage: String
     @Published var selectedFilter: String
+    @Published var showChatView: Bool = false
     @Published var featureItems: [FeatureItem]
 
     init(
@@ -30,18 +31,18 @@ class ViewPrincipalViewModel: ObservableObject {
             ),
             FeatureItem(
                 imagen: "huddle talk",
-                texto: "Conecta y chatea con personas de todo el mundo en tiempo real.",
+                texto: "Habla con Zayu, tu asistente mundialista",
                 fondo: .verdeMexicano
             ),
             FeatureItem(
                 imagen: "ZayuMaps",
-                texto: "Encuentra lugares y eventos culturales cerca de tu ubicación.",
+                texto: "Viaja acompañado de Zayu, tu guia mundialista.",
                 fondo: .moradoMexicano
+                
             )
         ]
     }
 
-    // MARK: - Métodos
     func selectFilter(_ filter: String) {
         selectedFilter = filter
     }
@@ -53,6 +54,10 @@ class ViewPrincipalViewModel: ObservableObject {
     func handleFeatureSelection(_ index: Int) {
         let item = featureItems[index]
         print("Botón \(index + 1) presionado: \(item.imagen)")
+        
+        if index == 1 {
+            showChatView = true
+        }
     }
 
     func handlePartidoSelection(local: String, visitante: String) {
