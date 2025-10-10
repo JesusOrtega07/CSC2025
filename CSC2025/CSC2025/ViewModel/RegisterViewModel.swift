@@ -15,6 +15,7 @@ class RegisterViewModel: ObservableObject {
     @Published var hasDisability: Bool = false
     @Published var acceptedTerms: Bool = false
     @Published var showConfiguration: Bool = false
+    @Published var isLoggedIn: Bool = false
     
     func register() {
         print("""
@@ -28,6 +29,13 @@ class RegisterViewModel: ObservableObject {
         
         if hasDisability {
             showConfiguration = true
+        }
+    }
+    
+    func login() {
+        print("Login con email: \(email), password: \(password)")
+        withAnimation(.easeInOut) {
+            isLoggedIn = true
         }
     }
 }

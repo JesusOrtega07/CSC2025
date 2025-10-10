@@ -3,7 +3,6 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 06/10/25.
-
 import SwiftUI
 
 struct ViewPrincipal: View {
@@ -12,10 +11,8 @@ struct ViewPrincipal: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-
-                Color.moradoMexicano.opacity(0.11)
+                Color.moradoMexicano.opacity(0.2)
                     .ignoresSafeArea()
-
                 HStack (spacing: -200) {
                     CustomUserProfile(
                         style: .welcomeCard(
@@ -51,13 +48,12 @@ struct ViewPrincipal: View {
                             .padding(.bottom, geo.size.height * 0.03)
 
                         Text("Conecta con:")
-                            .font(.custom("Poppins-Bold", size: geo.size.width * 0.070))
+                            .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.070))
                             .foregroundColor(.black)
-                            .bold()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
                     
-                        HStack(spacing: 5) {
+                        HStack(spacing: 2) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
                                 CustomButton(
                                     action: {
@@ -67,19 +63,20 @@ struct ViewPrincipal: View {
                                         fontColor: viewModel.selectedFilter == title ? .white : .black,
                                         backgroundColor: viewModel.selectedFilter == title
                                             ? .moradoMexicano
-                                            : .moradoMexicano.opacity(0.009),
+                                            : .moradoMexicano.opacity(0.15),
 
                                         buttonName: title,
-                                        fontName: "Poppins",
+                                        fontName:FontUtility.medium.name ,
                                         fontSize: 12,
                                         width: 100,
-                                        height: 26
+                                        height: 28
                                     )
                                 )
                                 .animation(.easeInOut(duration: 0.3), value: viewModel.selectedFilter)
                             }
                         }
                         .padding(.top, 5)
+                        .padding(.bottom, geo.size.height * 0.03)
                         
                         ZStack {
                             CustomUserProfile(
@@ -102,13 +99,12 @@ struct ViewPrincipal: View {
                                         fontColor: .white,
                                         backgroundColor: .moradoMexicano,
                                         buttonName: "Explorar",
-                                        fontName: "Poppins",
+                                        fontName: FontUtility.bold.name,
                                         fontSize: 18,
                                         width: 140,
                                         height: 45
                                     )
                                 )
-                                .bold()
                             }
                         }
                         .frame(height: geo.size.width * 0.65)
@@ -116,7 +112,7 @@ struct ViewPrincipal: View {
 
                         VStack(alignment: .leading, spacing: 15) {
                             Text("Descubre más")
-                                .font(.custom("Poppins-Bold", size: geo.size.width * 0.060))
+                                .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.060))
                                 .foregroundColor(.black)
                                 .bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,6 +131,11 @@ struct ViewPrincipal: View {
                                                 action: { viewModel.handleFeatureSelection(index) }
                                             )
                                         )
+                                    }.fullScreenCover(isPresented: $viewModel.showChatView) {
+                                        ChatView()
+                                    }
+                                    .fullScreenCover(isPresented: $viewModel.showMapView) {
+                                        ExplorarView()
                                     }
                                 }
                                 .padding(.horizontal, geo.size.width * 0.05)
@@ -142,7 +143,7 @@ struct ViewPrincipal: View {
                             }
 
                             Text("Partidos")
-                                .font(.custom("Poppins-Bold", size: geo.size.width * 0.060))
+                                .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.060))
                                 .foregroundColor(.black)
                                 .bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,8 +182,6 @@ struct ViewPrincipal: View {
                     .padding(.bottom, geo.size.height * 0.10)
                 }
                 .padding(.top, geo.size.height * 0.19)
-                
-                CustomTabView()
             }
         }
     }

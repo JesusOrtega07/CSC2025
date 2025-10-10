@@ -7,8 +7,6 @@
 
 import Foundation
 
-import Foundation
-
 enum FontUtility { // Model
     case bold
     case medium
@@ -27,7 +25,7 @@ enum FontUtility { // Model
             case .semiBold:
                 return "Poppins-SemiBold"
             case .rammetto:
-                return "RammettoOne"
+                return "Rammetto One"
         }
     }
 }
