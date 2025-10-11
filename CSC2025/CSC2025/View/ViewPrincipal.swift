@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ViewPrincipal: View {
     @StateObject private var viewModel = ViewPrincipalViewModel()
+    @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     var body: some View {
         GeometryReader { geo in
@@ -131,11 +132,6 @@ struct ViewPrincipal: View {
                                                 action: { viewModel.handleFeatureSelection(index) }
                                             )
                                         )
-                                    }.fullScreenCover(isPresented: $viewModel.showChatView) {
-                                        ChatView()
-                                    }
-                                    .fullScreenCover(isPresented: $viewModel.showMapView) {
-                                        ExplorarView()
                                     }
                                 }
                                 .padding(.horizontal, geo.size.width * 0.05)
@@ -150,38 +146,42 @@ struct ViewPrincipal: View {
                                 .padding(.horizontal, geo.size.width * 0.05)
                             
                             CustomRectangle(
-                                estilo: .partidos(
-                                    partidos: [
-                                        CustomRectangle.Partido(
-                                            equipoLocal: "Español",
-                                            equipoVisitante: "Frances",
-                                            action: { viewModel.handlePartidoSelection(local: "Español", visitante: "Frances") }
-                                        ),
-                                        CustomRectangle.Partido(
-                                            equipoLocal: "Español",
-                                            equipoVisitante: "ChinoM",
-                                            action: { viewModel.handlePartidoSelection(local: "Español", visitante: "ChinoM") }
-                                        ),
-                                        CustomRectangle.Partido(
-                                            equipoLocal: "Portugues",
-                                            equipoVisitante: "Ingles",
-                                            action: { viewModel.handlePartidoSelection(local: "Portugues", visitante: "Ingles") }
-                                        )
-                                    ],
-                                    fondo: Color.moradoMexicano,
-                                    tamaño: CGSize(width: 370, height: 130),
-                                    onPartidoSelected: { partido in
-                                        viewModel.handlePartidoSelection(local: partido.equipoLocal, visitante: partido.equipoVisitante)
-                                    }
-                                )
-                            )
-                            .padding(.horizontal, geo.size.width * 0.05)
+                                                            estilo: .partidos(
+                                                                partidos: partidosViewModel.partidos.prefix(3).map { partido in
+                                                                    CustomRectangle.Partido(
+                                                                        equipoLocal: partido.equipoLocal,
+                                                                        equipoVisitante: partido.equipoVisitante,
+                                                                        action: { partidosViewModel.seleccionarPartido(partido) }
+                                                                    )
+                                                                },
+                                                                fondo: Color.moradoMexicano,
+                                                                tamaño: CGSize(width: 370, height: 130),
+                                                                onPartidoSelected: { partido in
+                                                                    if let partidoSeleccionado = partidosViewModel.partidos.first(where: {
+                                                                        $0.equipoLocal == partido.equipoLocal && $0.equipoVisitante == partido.equipoVisitante
+                                                                    }) {
+                                                                        partidosViewModel.seleccionarPartido(partidoSeleccionado)
+                                                                    }
+                                                                }
+                                                            )
+                                                        )
+                                                        .padding(.horizontal, geo.size.width * 0.05)
                         }
                     }
                     .frame(width: geo.size.width)
                     .padding(.bottom, geo.size.height * 0.10)
                 }
                 .padding(.top, geo.size.height * 0.19)
+            }
+        }.fullScreenCover(isPresented: $viewModel.showChatView) {
+            ChatView()
+        }
+        .fullScreenCover(isPresented: $viewModel.showMapView) {
+            ExplorarView()
+        }
+        .fullScreenCover(isPresented: $partidosViewModel.mostrarPartidoDetalle) {
+            if let partido = partidosViewModel.partidoSeleccionado {
+                Partido(partido: partido)
             }
         }
     }
