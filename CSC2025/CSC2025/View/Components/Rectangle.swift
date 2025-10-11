@@ -14,7 +14,7 @@ struct CustomRectangle: View {
         case partidoDetalle(equipoLocal: String,equipoVisitante: String,
                             etapa: String,hora: String,fondo: Color,
                             tamaño: CGSize)
-       case estadio(tamaño: CGSize)
+       case estadio(tamaño: CGSize, action: () -> Void)
     }
     
     struct Partido: Identifiable {
@@ -238,7 +238,7 @@ struct CustomRectangle: View {
     
     private var estadioView: some View {
         Group{
-            if case let .estadio(tamaño) = estilo {
+            if case let .estadio(tamaño,action) = estilo {
                 ZStack {
                     RoundedRectangle(cornerRadius: 20)
                         .fill(.verdeMexicano)
@@ -261,7 +261,7 @@ struct CustomRectangle: View {
                         
                         HStack{
                             CustomButton(action: {
-                                print("pl")
+                                action()
                             }, style: .imageWithText(imageName: "marcador", text: "Ver en el mapa", fontColor: .moradoMexicano, isSelected: false, fontName: FontUtility.medium.name, fontSize: 23, width: 30, height:50))
                             .background(Color.white)
                             .cornerRadius(12)
@@ -283,9 +283,9 @@ struct CustomRectangle: View {
 }
 
 #Preview {
-    VStack(spacing: 20) {
+    /*VStack(spacing: 20) {
         CustomRectangle(
-            estilo: .estadio(tamaño: CGSize(width: 350, height: 200))
+            estilo: .estadio(tamaño: CGSize(width: 350, height: 200),)
         )
-    }
+    }*/
 }

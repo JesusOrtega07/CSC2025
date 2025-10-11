@@ -34,7 +34,7 @@ class PartidosViewModel: ObservableObject {
                 etapa: "Fase de Grupos",
                 hora: "18:00",
                 fecha: "16 Nov 2025",
-                estadio: "Allianz Arena",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Argentina",
@@ -42,7 +42,7 @@ class PartidosViewModel: ObservableObject {
                 etapa: "Cuartos de Final",
                 hora: "14:00",
                 fecha: "20 Nov 2025",
-                estadio: "Estadio Monumental",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Brasil",
@@ -50,7 +50,7 @@ class PartidosViewModel: ObservableObject {
                 etapa: "Semifinal",
                 hora: "16:30",
                 fecha: "25 Nov 2025",
-                estadio: "Maracaná",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Italia",
@@ -58,7 +58,7 @@ class PartidosViewModel: ObservableObject {
                 etapa: "Final",
                 hora: "19:00",
                 fecha: "30 Nov 2025",
-                estadio: "Estadio Olímpico",
+                estadio: "Estadio Azteca",
             )
         ]
     }

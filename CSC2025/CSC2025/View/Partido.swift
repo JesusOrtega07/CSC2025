@@ -9,6 +9,8 @@ import SwiftUI
 
 struct Partido: View {
     let partido: PartidoStruc
+    @Environment(\.dismiss) var dismiss
+    @State private var mostrarNavegacion = false
     
     var body: some View {
         GeometryReader { geo in
@@ -36,7 +38,9 @@ struct Partido: View {
                             tamaño: CGSize(
                                 width: geo.size.width * 0.90,
                                 height: geo.size.height * 0.26
-                            )
+                            ),action: {
+                                print("ola")
+                            }
                         )
                     )
                     
@@ -58,6 +62,11 @@ struct Partido: View {
                     )
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
+                
+                CustomButton(action: {
+                    dismiss()
+                }, style: .image(imageName: "balon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
+                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }
     }
