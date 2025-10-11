@@ -114,7 +114,7 @@ extension ChatMessage.MessageRole {
 
 // MARK: - Ejemplos de uso en SwiftUI
 
-struct ChatView: View {
+struct ChatViewTest: View {
     @StateObject private var chat = PetChatFeature()
     @State private var messageText = ""
     
@@ -172,5 +172,5 @@ struct ChatBubble: View {
 }
 
 #Preview {
-    ChatView()
+    ChatViewTest()
 }

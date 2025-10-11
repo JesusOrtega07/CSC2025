@@ -34,7 +34,7 @@ struct ChatView: View {
                         .resizable()
                         .frame(width: 150, height: 150)
                     
-                    Text("Bienvenido!\n Mi nombre es Zayu")
+                    Text("Bienvenido!\n Mi nombre es \(HostPetEnum.zayu.rawValue)")
                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.03))
                         .foregroundColor(.moradoMexicano)
                         .multilineTextAlignment(.center)
