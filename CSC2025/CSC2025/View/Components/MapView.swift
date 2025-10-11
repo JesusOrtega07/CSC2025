@@ -11,7 +11,7 @@ struct MapView: View {
     @StateObject private var locationManager = LocationManager()
     @State private var hasCenteredInitially = false
     
-    private let defaultCoordinate = CLLocationCoordinate2D(latitude: 0, longitude: 0)
+    private let defaultCoordinate = CLLocationCoordinate2D(latitude: 14.89465690924782, longitude: -92.27133893940712)
     
     var body: some View {
         ZStack {

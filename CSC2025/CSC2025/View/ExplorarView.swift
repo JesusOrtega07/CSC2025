@@ -3,7 +3,6 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 10/10/25.
-
 import SwiftUI
 
 struct ExplorarView: View {

@@ -10,7 +10,11 @@ struct CustomRectangle: View {
     enum Style {
         case info(imagen: String, texto: String, fondo: Color, tamaño: CGSize, action: () -> Void)
         case partidos(partidos: [Partido], fondo: Color, tamaño: CGSize, onPartidoSelected: (Partido) -> Void)
-        case grupo(imagenes: [String], nombreGrupo: String, creador: String, numMiembros: Int, fondo: Color, tamaño: CGSize) // Sin action
+        case grupo(imagenes: [String], nombreGrupo: String, creador: String, numMiembros: Int, fondo: Color, tamaño: CGSize)
+        case partidoDetalle(equipoLocal: String,equipoVisitante: String,
+                            etapa: String,hora: String,fondo: Color,
+                            tamaño: CGSize)
+       case estadio(tamaño: CGSize)
     }
     
     struct Partido: Identifiable {
@@ -30,6 +34,10 @@ struct CustomRectangle: View {
             partidosView
         case .grupo:
             grupoView
+        case .partidoDetalle:
+            partidoDetalleView
+        case .estadio:
+            estadioView
         }
     }
     
@@ -45,7 +53,7 @@ struct CustomRectangle: View {
                         .fill(fondo)
                         .frame(width: tamaño.width, height: tamaño.height)
                         .shadow(color: .black, radius: 5, x: 0, y: 2)
-
+                    
                     HStack(spacing: -35) {
                         Image(imagen)
                             .resizable()
@@ -73,23 +81,23 @@ struct CustomRectangle: View {
         Group {
             if case let .partidos(partidos, fondo, tamaño, _) = estilo {
                 ZStack {
-                   
+                    
                     RoundedRectangle(cornerRadius: 20)
                         .fill(fondo)
                         .frame(width: tamaño.width, height: tamaño.height)
                         .shadow(color: .black, radius: 5, x: 0, y: 2)
-                   
+                    
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 30) {
                             ForEach(partidos) { partido in
                                 Button(action: partido.action) {
                                     HStack(spacing: 20) {
-                                       
+                                        
                                         Image(partido.equipoLocal)
                                             .resizable()
                                             .scaledToFit()
                                             .frame(width: 50, height: 50)
-                    
+                                        
                                         Text("VS")
                                             .font(.custom("Poppins-SemiBold", size: 12))
                                             .foregroundColor(.white)
@@ -115,7 +123,7 @@ struct CustomRectangle: View {
     
     private var grupoView: some View {
         Group {
-            if case let .grupo(imagenes, nombreGrupo, creador, numMiembros, fondo, tamaño) = estilo {
+            if case let .grupo(imagenes, nombreGrupo, creador, _, fondo, tamaño) = estilo {
                 ZStack {
                     RoundedRectangle(cornerRadius: 20)
                         .fill(fondo)
@@ -136,7 +144,7 @@ struct CustomRectangle: View {
                             .font(.custom("Poppins-Bold", size: 20))
                             .foregroundColor(.white)
                             .lineLimit(1)
-
+                        
                         HStack {
                             Text("Creado por: \(creador)")
                                 .font(.custom(FontUtility.regular.name, size: 14))
@@ -170,20 +178,114 @@ struct CustomRectangle: View {
             }
         }
     }
+    
+    private var partidoDetalleView: some View {
+        Group{
+            if case let .partidoDetalle(equipoLocal, equipoVisitante, etapa, hora, fondo, tamaño) = estilo {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(fondo)
+                        .frame(width: tamaño.width, height: tamaño.height)
+                        .shadow(color: .black, radius: 5, x: 0, y: 2)
+                    
+                    VStack(spacing: 30) {
+                        Text(etapa)
+                            .font(.custom("Poppins-SemiBold", size: 24))
+                            .foregroundColor(.white)
+                        
+                        
+                        HStack(spacing: 50) {
+                            VStack(spacing: 8) {
+                                Image(equipoLocal)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 70, height: 70)
+                                
+                                Text(equipoLocal)
+                                    .font(.custom("Poppins-SemiBold", size: 14))
+                                    .foregroundColor(.white)
+                                    .multilineTextAlignment(.center)
+                            }
+                            
+                            Text("VS")
+                                .font(.custom("Poppins-Bold", size: 18))
+                                .foregroundColor(.white)
+                            
+                            VStack(spacing: 8) {
+                                Image(equipoVisitante)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 70, height: 70)
+                                
+                                Text(equipoVisitante)
+                                    .font(.custom("Poppins-SemiBold", size: 14))
+                                    .foregroundColor(.white)
+                                    .multilineTextAlignment(.center)
+                            }
+                        }
+                        Text(hora)
+                            .font(.custom("Poppins-Medium", size: 24))
+                            .foregroundColor(.white)
+                        
+                    }
+                    .padding(20)
+                }
+                .frame(width: tamaño.width, height: tamaño.height)
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    private var estadioView: some View {
+        Group{
+            if case let .estadio(tamaño) = estilo {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(.verdeMexicano)
+                        .frame(width: tamaño.width, height: tamaño.height)
+                        .shadow(color: .black, radius: 5, x: 0, y: 2)
+                    
+                    VStack(spacing: 20) {
+                        
+                        HStack(spacing: 10) {
+                            Image("estadio ")
+                                .resizable()
+                                .frame(width: 50, height: 50)
+                            Text("Estadio Azteca")
+                                .font(.custom("Poppins-Bold", size: 18))
+                                .foregroundColor(.white)
+                            
+                            
+                        }.padding(.trailing,100)
+                            .padding(.bottom,20)
+                        
+                        HStack{
+                            CustomButton(action: {
+                                print("pl")
+                            }, style: .imageWithText(imageName: "marcador", text: "Ver en el mapa", fontColor: .moradoMexicano, isSelected: false, fontName: FontUtility.medium.name, fontSize: 23, width: 30, height:50))
+                            .background(Color.white)
+                            .cornerRadius(12)
+                            .padding(.trailing,80)
+                            
+                        }
+            
+                    }
+                    Logo(style: .horizontal(imageName: "mascotaMex", title: "", imageWidth: 200, imageHeight: 280, fontSize: 12, spacing: 0, titleColor: . verdeMexicano, shadowEnabled: true, animationEnabled: true))
+                        .padding(.leading,  250)
+                        .padding(.top,  50)
+                    
+                }
+                .padding(20)
+            }
+        }
+    }
+        
 }
 
 #Preview {
     VStack(spacing: 20) {
         CustomRectangle(
-            estilo: .grupo(
-                imagenes: ["memoji3", "memoji4", "memoji6", "memoji7"],
-                nombreGrupo: "Futbolitos33",
-                creador: "Ana Solis",
-                numMiembros: 10,
-                fondo: Color.moradoMexicano,
-                tamaño: CGSize(width: 370, height: 150)
-            )
+            estilo: .estadio(tamaño: CGSize(width: 350, height: 200))
         )
-        .padding(.horizontal)
     }
 }

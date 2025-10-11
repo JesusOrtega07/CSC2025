@@ -68,10 +68,42 @@ struct RectangleMap: View {
                     .fontWeight(.bold)
                     .foregroundColor(.black)
                     .padding(.trailing,210)
-                    .padding(.top,7)
+                
+                HStack(spacing: 40) {
+                    CustomButton(
+                        action: { print("Compartir ubicación") },
+                        style: .image(
+                            imageName: "car",
+                            width: geo.size.width * 0.08,
+                            height: geo.size.height * 0.04)
+                    ).frame(width: geo.size.width * 0.2, height: geo.size.height * 0.055)
+                        .background(Color.verdeMexicano.opacity(0.7))
+                        .cornerRadius(12)
+                    
+                    CustomButton(
+                        action: { print("Guardar destino") },
+                        style: .image(
+                            imageName: "metro",
+                            width: geo.size.width * 0.08,
+                            height: geo.size.height * 0.04)
+                    ).frame(width: geo.size.width * 0.2, height: geo.size.height * 0.055)
+                        .background(Color.verdeMexicano.opacity(0.7))
+                        .cornerRadius(12)
+                    
+                    CustomButton(
+                        action: { print("Más opciones") },
+                        style: .image(
+                            imageName: "walking",
+                            width: geo.size.width * 0.08,
+                            height: geo.size.height * 0.04)
+                    ).frame(width: geo.size.width * 0.2, height: geo.size.height * 0.055)
+                        .background(Color.verdeMexicano.opacity(0.7))
+                        .cornerRadius(12)
+                }
                 
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .top, spacing: 30) {
+                        
                         VStack(alignment: .leading, spacing: 8) {
                             
                             Text("Distancia")
@@ -103,21 +135,6 @@ struct RectangleMap: View {
                 .background(Color.verdeMexicano.opacity(0.2))
                 .cornerRadius(16)
                 .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
-                
-                HStack(spacing: 15) {
-                    CustomButton(
-                        action: { print("IR AL DESTINO") },
-                        style: .standard(
-                            fontColor: .white,
-                            backgroundColor: .verdeMexicano,
-                            buttonName: "IR",
-                            fontName: FontUtility.bold.name,
-                            fontSize: 18,
-                            width: 140,
-                            height: 45
-                        )
-                    )
-                }
             }
         }
         .padding(.bottom, geo.size.width * 0.46)
