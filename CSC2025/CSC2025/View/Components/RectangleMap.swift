@@ -2,9 +2,8 @@
 //  RectangleMap.swift
 //  CSC2025
 // Ubicación obtenida: 14.89465690924782, -92.27133893940712
-// Ubicación obtenida: 14.89465690924782, -92.27133893940712
 //  Created by Dan Figueroa on 10/10/25.
-//
+
 import SwiftUI
 
 enum RectanguloContenido {

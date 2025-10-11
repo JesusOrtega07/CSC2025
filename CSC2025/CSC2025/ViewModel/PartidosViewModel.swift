@@ -13,6 +13,7 @@ class PartidosViewModel: ObservableObject {
     @Published var partidos: [PartidoStruc] = []
     @Published var partidoSeleccionado: PartidoStruc?
     @Published var mostrarPartidoDetalle: Bool = false
+    @Published var showMapView: Bool = false
     
     init() {
         cargarPartidosPredeterminados()

@@ -10,7 +10,7 @@ import SwiftUI
 struct Partido: View {
     let partido: PartidoStruc
     @Environment(\.dismiss) var dismiss
-    @State private var mostrarNavegacion = false
+    @StateObject private var partidosViewModel = PartidosViewModel()
     
     var body: some View {
         GeometryReader { geo in
@@ -39,7 +39,7 @@ struct Partido: View {
                                 width: geo.size.width * 0.90,
                                 height: geo.size.height * 0.26
                             ),action: {
-                                print("ola")
+                                partidosViewModel.showMapView = true
                             }
                         )
                     )
@@ -68,6 +68,8 @@ struct Partido: View {
                 }, style: .image(imageName: "balon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
+        }.fullScreenCover(isPresented: $partidosViewModel.showMapView) {
+            ExplorarView(iniciarEnDestinoMapa: true)
         }
     }
 }
