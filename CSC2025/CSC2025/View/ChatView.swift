@@ -7,7 +7,8 @@
 import SwiftUI
 
 struct ChatView: View {
-    @State var username: String = ""
+    @StateObject private var chat = PetChatFeature()
+    @ObservedObject var ChatVM = ChatViewModel()
     @Environment(\.dismiss) var dismiss
     var body: some View {
         GeometryReader { geo in
@@ -49,24 +50,43 @@ struct ChatView: View {
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.28)
                 Rectangle()
                     .overlay(
-                        HStack {
-                            CustomTextField(
-                                placeholder: "Escribe tu mensaje aqui",
-                                text: $username,
-                                type: .normal,
-                                backgroundColor: .white,
-                                foregroundColor: .black,
-                                tittleColor: .black,
-                                cornerRadius: geo.size.width * 0.020,
-                                height: geo.size.height * 0.06,
-                                width: geo.size.width * 0.8
-                            )
-                            CustomButton(action: {
-                                print("ola")
-                            }, style: .image(imageName: "balon", width: 40, height: 40))
+                        
+                        ZStack{
+                            VStack{
+                                ScrollView {
+                                    LazyVStack {
+                                        ForEach(chat.messages) { message in
+                                            ChatBubble(message: message)
+//                                            HuddleChatMessageComponent(content: message.content, color: .lila, user: "memoji4", senderLanguage: "Spanish", userMainLanguage: "English")
+                                            
+                                        }
+                                    }
+                                }
+                            }
                             
-                        }.position(x: geo.size.width * 0.5, y: geo.size.height * 0.65)
-                            .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                            HStack {
+                                CustomTextField(
+                                    placeholder: "Escribe tu mensaje aqui",
+                                    text: $ChatVM.messageText,
+                                    type: .normal,
+                                    backgroundColor: .white,
+                                    foregroundColor: .black,
+                                    tittleColor: .black,
+                                    cornerRadius: geo.size.width * 0.020,
+                                    height: geo.size.height * 0.06,
+                                    width: geo.size.width * 0.8
+                                )
+                                CustomButton(action: {
+                                    Task {
+                                        try await chat.sendMessage(ChatVM.messageText)
+                                            ChatVM.messageText = ""
+                                    }
+                                }, style: .image(imageName: "balon", width: 40, height: 40))
+                                .disabled(chat.isLoading || ChatVM.messageText.isEmpty)
+                                
+                            }.position(x: geo.size.width * 0.5, y: geo.size.height * 0.65)
+                                .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                        }
                 )
                     .foregroundColor(.white)
                     .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)

@@ -12,7 +12,7 @@ import SwiftUI
 
 @MainActor
 final class PetChatFeature: ObservableObject {
-    let pet: HostPetEnum = .zayu
+    let pet: HostPetEnum = .maple
     @Published private(set) var messages: [ChatMessage] = []
     private var session: LanguageModelSession
     private var isInitialized = false

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HuddleChatMessageComponent: View {
     let content: String
+    let petContent: ChatMessage? = nil
     let color: Color
     let user: String
     let senderLanguage: String
@@ -203,7 +204,7 @@ extension View {
 }
 
 #Preview {
-    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation worked", color: .lila, user: "memoji4", senderLanguage: "English", userMainLanguage: "Spanish")
+    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation worked ", color: .lila, user: "memoji4", senderLanguage: "English", userMainLanguage: "Spanish")
         .frame(width: 340,height: 200)
     
 }
