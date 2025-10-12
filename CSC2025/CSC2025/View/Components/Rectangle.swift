@@ -14,7 +14,10 @@ struct CustomRectangle: View {
         case partidoDetalle(equipoLocal: String,equipoVisitante: String,
                             etapa: String,hora: String,fondo: Color,
                             tamaño: CGSize)
-       case estadio(tamaño: CGSize)
+       case estadio(tamaño: CGSize, action: () -> Void)
+        
+    case partidoCard(partido: PartidoStruc, fondo: Color, tamaño: CGSize, onVerMas: () -> Void)
+    
     }
     
     struct Partido: Identifiable {
@@ -38,6 +41,8 @@ struct CustomRectangle: View {
             partidoDetalleView
         case .estadio:
             estadioView
+        case .partidoCard:
+            partidoCardView
         }
     }
     
@@ -238,7 +243,7 @@ struct CustomRectangle: View {
     
     private var estadioView: some View {
         Group{
-            if case let .estadio(tamaño) = estilo {
+            if case let .estadio(tamaño,action) = estilo {
                 ZStack {
                     RoundedRectangle(cornerRadius: 20)
                         .fill(.verdeMexicano)
@@ -261,7 +266,7 @@ struct CustomRectangle: View {
                         
                         HStack{
                             CustomButton(action: {
-                                print("pl")
+                                action()
                             }, style: .imageWithText(imageName: "marcador", text: "Ver en el mapa", fontColor: .moradoMexicano, isSelected: false, fontName: FontUtility.medium.name, fontSize: 23, width: 30, height:50))
                             .background(Color.white)
                             .cornerRadius(12)
@@ -279,13 +284,116 @@ struct CustomRectangle: View {
             }
         }
     }
+    
+    
+    private var partidoCardView: some View {
+            Group {
+                if case let .partidoCard(partido, fondo, tamaño, onVerMas) = estilo {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16)
+                            .fill(fondo)
+                            .frame(width: tamaño.width, height: tamaño.height)
+                            .shadow(color: .black.opacity(0.2), radius: 5, x: 0, y: 2)
+                        
+                        HStack(spacing: 10) {
+
+                            HStack(spacing: 10) {
+                                VStack(spacing: 4) {
+                                    Image(partido.equipoLocal)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 30, height: 30)
+                                    
+                                    Text(partido.equipoLocal)
+                                        .font(.custom("Poppins-SemiBold", size: 10))
+                                        .foregroundColor(.white)
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
+                                }
+                                
+                                Text("VS")
+                                    .font(.custom("Poppins-Bold", size: 10))
+                                    .foregroundColor(.white.opacity(0.8))
+                                VStack(spacing: 4) {
+                                    Image(partido.equipoVisitante)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 30, height: 30)
+                                    
+                                    Text(partido.equipoVisitante)
+                                        .font(.custom("Poppins-SemiBold", size: 10))
+                                        .foregroundColor(.white)
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.8)
+                                }
+                            }
+                            .frame(width: tamaño.width * 0.4)
+                            Rectangle()
+                                .fill(Color.white.opacity(0.3))
+                                .frame(width: 1, height: tamaño.height * 0.7)
+                            VStack(alignment: .center, spacing: 8) {
+                                VStack(alignment: .center, spacing: 4) {
+                                    Text(partido.etapa)
+                                        .font(.custom("Poppins-SemiBold", size: 14))
+                                        .foregroundColor(.white)
+                                        .lineLimit(1)
+                                    
+                                    Text("\(partido.fecha) - \(partido.hora)")
+                                        .font(.custom("Poppins-Medium", size: 12))
+                                        .foregroundColor(.white.opacity(0.9))
+                                    
+                                    Text(partido.estadio)
+                                        .font(.custom("Poppins-Regular", size: 11))
+                                        .foregroundColor(.white.opacity(0.8))
+                                        .lineLimit(2)
+                                }
+                                
+                                CustomButton(
+                                    action: onVerMas,
+                                    style: .standard(
+                                        fontColor: .moradoMexicano,
+                                        backgroundColor: .white,
+                                        buttonName: "Ver más",
+                                        fontName: FontUtility.medium.name,
+                                        fontSize: 12,
+                                        width: 80,
+                                        height: 30
+                                    )
+                                )
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.trailing, 8)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                    }
+                    .frame(width: tamaño.width, height: tamaño.height)
+                }
+            }
+        }
         
 }
 
 #Preview {
     VStack(spacing: 20) {
-        CustomRectangle(
-            estilo: .estadio(tamaño: CGSize(width: 350, height: 200))
-        )
-    }
+            CustomRectangle(
+                estilo: .partidoCard(
+                    partido: PartidoStruc(
+                        equipoLocal: "Mexico",
+                        equipoVisitante: "España",
+                        etapa: "Fase de Grupos",
+                        hora: "15:00",
+                        fecha: "15 Nov 2025",
+                        estadio: "Estadio Azteca"
+                    ),
+                    fondo: .moradoMexicano,
+                    tamaño: CGSize(width: 320, height: 120),
+                    onVerMas: {
+                        
+                    }
+                )
+            )
+        }
 }

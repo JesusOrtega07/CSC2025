@@ -18,7 +18,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         super.init()
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
-        locationManager.distanceFilter = 10 // Reducido para mayor sensibilidad
+        locationManager.distanceFilter = 10 
     }
     
     func requestLocationPermission() {
@@ -30,14 +30,14 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         case .authorizedWhenInUse, .authorizedAlways:
             startUpdatingLocation()
         case .denied, .restricted:
-            print("❌ Permiso de ubicación denegado")
+            print("Permiso de ubicación denegado")
         @unknown default:
             break
         }
     }
     
     func startUpdatingLocation() {
-        print("🚀 Iniciando actualizaciones de ubicación...")
+        print("Iniciando actualizaciones de ubicación...")
         locationManager.startUpdatingLocation()
     }
     
@@ -47,25 +47,25 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
-        print("📍 Ubicación obtenida: \(location.coordinate.latitude), \(location.coordinate.longitude)")
+        print("Ubicación obtenida: \(location.coordinate.latitude), \(location.coordinate.longitude)")
         
         // Actualizamos siempre la ubicación
         userLocation = location.coordinate
     }
     
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("❌ Error de ubicación: \(error.localizedDescription)")
+        print("Error de ubicación: \(error.localizedDescription)")
     }
     
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        print("🔐 Estado de autorización: \(manager.authorizationStatus.rawValue)")
+        print("Estado de autorización: \(manager.authorizationStatus.rawValue)")
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
             startUpdatingLocation()
         case .denied, .restricted:
-            print("❌ Permiso de ubicación denegado")
+            print("Permiso de ubicación denegado")
         case .notDetermined:
-            print("⏳ Permiso no determinado, solicitando...")
+            print("Permiso no determinado, solicitando...")
             locationManager.requestWhenInUseAuthorization()
         @unknown default:
             break

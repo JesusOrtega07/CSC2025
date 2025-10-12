@@ -28,7 +28,7 @@ struct ChatView: View {
                         animationEnabled: true,
                         alignment: .center
                     )
-                ).position(x: geo.size.width * 0.60, y: geo.size.height * 0.156)
+                ).position(x: geo.size.width * 0.75, y: geo.size.height * 0.156)
                 
                 ZStack {
                     Image("Burbuja")
@@ -42,10 +42,10 @@ struct ChatView: View {
                         .frame(width: geo.size.width * 0.3, height: geo.size.height * 0.3)
                         .padding(.bottom, 15)
                 }
-                .position(x: geo.size.width * 0.29, y: geo.size.height * 0.05)
+                .position(x: geo.size.width * 0.45, y: geo.size.height * 0.05)
                 
                 CustomButton(action: {
-                    dismiss()
+                    print("ola")
                 }, style: .image(imageName: "vocero", width: 50, height: 50))
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.28)
                 Rectangle()
@@ -93,7 +93,10 @@ struct ChatView: View {
                     .cornerRadius(geo.size.width * 0.09)
                     .position(x: geo.size.width * 0.5, y: geo.size.height * 0.7)
 
-                
+                CustomButton(action: {
+                    dismiss()
+                }, style: .image(imageName: "balon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
+                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }
         

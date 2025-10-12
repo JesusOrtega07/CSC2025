@@ -13,6 +13,7 @@ class PartidosViewModel: ObservableObject {
     @Published var partidos: [PartidoStruc] = []
     @Published var partidoSeleccionado: PartidoStruc?
     @Published var mostrarPartidoDetalle: Bool = false
+    @Published var showMapView: Bool = false
     
     init() {
         cargarPartidosPredeterminados()
@@ -34,31 +35,31 @@ class PartidosViewModel: ObservableObject {
                 etapa: "Fase de Grupos",
                 hora: "18:00",
                 fecha: "16 Nov 2025",
-                estadio: "Allianz Arena",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Argentina",
                 equipoVisitante: "Peru",
-                etapa: "Cuartos de Final",
+                etapa: "Fase de Grupos",
                 hora: "14:00",
                 fecha: "20 Nov 2025",
-                estadio: "Estadio Monumental",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Brasil",
                 equipoVisitante: "Francia",
-                etapa: "Semifinal",
+                etapa: "Fase de Grupos",
                 hora: "16:30",
                 fecha: "25 Nov 2025",
-                estadio: "Maracaná",
+                estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Italia",
-                equipoVisitante: "Holanda",
-                etapa: "Final",
+                equipoVisitante: "Reino unido",
+                etapa: "Fase de Grupos",
                 hora: "19:00",
                 fecha: "30 Nov 2025",
-                estadio: "Estadio Olímpico",
+                estadio: "Estadio Azteca",
             )
         ]
     }

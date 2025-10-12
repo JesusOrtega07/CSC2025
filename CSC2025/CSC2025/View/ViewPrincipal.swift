@@ -3,38 +3,30 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 06/10/25.
+//
 import SwiftUI
 
 struct ViewPrincipal: View {
-    @StateObject private var viewModel = ViewPrincipalViewModel()
+    @EnvironmentObject var viewModel: ViewPrincipalViewModel
     @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
+    
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 Color.moradoMexicano.opacity(0.2)
                     .ignoresSafeArea()
-                HStack (spacing: -200) {
-                    CustomUserProfile(
-                        style: .welcomeCard(
-                            username: viewModel.username,
-                            borderColor: .verdeMexicano,
-                            textSize: 18,
-                            imageName: viewModel.userImage
-                        )
+                
+                CustomUserProfile(
+                    style: .welcomeCard(
+                        username: viewModel.username,
+                        borderColor: .verdeMexicano,
+                        textSize: 18,
+                        imageName: viewModel.userImage
                     )
-                    .padding(.bottom, geo.size.height * 0.9)
-                    .padding(.leading, geo.size.height * 0.02)
-                    
-                    VStack {
-                        HStack {
-                            Spacer()
-                            LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
-                                .padding(.top, geo.size.height * 0.006)
-                        }
-                        Spacer()
-                    }.padding(.trailing, geo.size.height * 0.02)
-                }
+                )
+                .padding(.bottom, geo.size.height * 0.9)
+                .padding(.trailing, geo.size.height * 0.19)
                 
                 Eslogan(
                     imageNames: ["nous26","somos26", "we are"],
@@ -65,9 +57,8 @@ struct ViewPrincipal: View {
                                         backgroundColor: viewModel.selectedFilter == title
                                             ? .moradoMexicano
                                             : .moradoMexicano.opacity(0.15),
-
                                         buttonName: title,
-                                        fontName:FontUtility.medium.name ,
+                                        fontName: FontUtility.medium.name,
                                         fontSize: 12,
                                         width: 100,
                                         height: 28
@@ -95,7 +86,9 @@ struct ViewPrincipal: View {
                             VStack {
                                 Spacer()
                                 CustomButton(
-                                    action: { viewModel.exploreButtonTapped() },
+                                    action: {
+                                        viewModel.exploreButtonTapped()
+                                    },
                                     style: .standard(
                                         fontColor: .white,
                                         backgroundColor: .moradoMexicano,
@@ -129,7 +122,9 @@ struct ViewPrincipal: View {
                                                 texto: item.texto,
                                                 fondo: item.fondo,
                                                 tamaño: CGSize(width: 280, height: 120),
-                                                action: { viewModel.handleFeatureSelection(index) }
+                                                action: {
+                                                    viewModel.handleFeatureSelection(index)
+                                                }
                                             )
                                         )
                                     }
@@ -146,38 +141,45 @@ struct ViewPrincipal: View {
                                 .padding(.horizontal, geo.size.width * 0.05)
                             
                             CustomRectangle(
-                                                            estilo: .partidos(
-                                                                partidos: partidosViewModel.partidos.prefix(3).map { partido in
-                                                                    CustomRectangle.Partido(
-                                                                        equipoLocal: partido.equipoLocal,
-                                                                        equipoVisitante: partido.equipoVisitante,
-                                                                        action: { partidosViewModel.seleccionarPartido(partido) }
-                                                                    )
-                                                                },
-                                                                fondo: Color.moradoMexicano,
-                                                                tamaño: CGSize(width: 370, height: 130),
-                                                                onPartidoSelected: { partido in
-                                                                    if let partidoSeleccionado = partidosViewModel.partidos.first(where: {
-                                                                        $0.equipoLocal == partido.equipoLocal && $0.equipoVisitante == partido.equipoVisitante
-                                                                    }) {
-                                                                        partidosViewModel.seleccionarPartido(partidoSeleccionado)
-                                                                    }
-                                                                }
-                                                            )
-                                                        )
-                                                        .padding(.horizontal, geo.size.width * 0.05)
+                                estilo: .partidos(
+                                    partidos: partidosViewModel.partidos.prefix(3).map { partido in
+                                        CustomRectangle.Partido(
+                                            equipoLocal: partido.equipoLocal,
+                                            equipoVisitante: partido.equipoVisitante,
+                                            action: { partidosViewModel.seleccionarPartido(partido) }
+                                        )
+                                    },
+                                    fondo: Color.moradoMexicano,
+                                    tamaño: CGSize(width: 370, height: 130),
+                                    onPartidoSelected: { partido in
+                                        if let partidoSeleccionado = partidosViewModel.partidos.first(where: {
+                                            $0.equipoLocal == partido.equipoLocal && $0.equipoVisitante == partido.equipoVisitante
+                                        }) {
+                                            partidosViewModel.seleccionarPartido(partidoSeleccionado)
+                                        }
+                                    }
+                                )
+                            )
+                            .padding(.horizontal, geo.size.width * 0.05)
                         }
                     }
                     .frame(width: geo.size.width)
-                    .padding(.bottom, geo.size.height * 0.10)
+                    .padding(.bottom, geo.size.height * 0.07)
                 }
                 .padding(.top, geo.size.height * 0.19)
+                
+                VStack {
+                    HStack {
+                        Spacer()
+                        LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
+                            .padding(.top, geo.size.height * 0.006)
+                    }
+                    Spacer()
+                }.padding(.trailing, geo.size.height * 0.02)
             }
-        }.fullScreenCover(isPresented: $viewModel.showChatView) {
-            ChatView()
         }
-        .fullScreenCover(isPresented: $viewModel.showMapView) {
-            ExplorarView()
+        .fullScreenCover(isPresented: $viewModel.showChatView) {
+            ChatView()
         }
         .fullScreenCover(isPresented: $partidosViewModel.mostrarPartidoDetalle) {
             if let partido = partidosViewModel.partidoSeleccionado {
@@ -187,8 +189,8 @@ struct ViewPrincipal: View {
     }
 }
 
-
 #Preview {
     ViewPrincipal()
+        .environmentObject(ViewPrincipalViewModel())
         .environmentObject(LanguageManager())
 }

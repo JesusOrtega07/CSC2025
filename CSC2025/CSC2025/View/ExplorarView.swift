@@ -3,10 +3,18 @@
 //  CSC2025
 //
 //  Created by Dan Figueroa on 10/10/25.
+//
+
 import SwiftUI
 
 struct ExplorarView: View {
-    @State private var contenidoActual: RectanguloContenido = .grupoInicial
+    var iniciarEnDestinoMapa: Bool = false
+    @State private var contenidoActual: RectanguloContenido
+    
+    init(iniciarEnDestinoMapa: Bool = false) {
+        self.iniciarEnDestinoMapa = iniciarEnDestinoMapa
+        _contenidoActual = State(initialValue: iniciarEnDestinoMapa ? .destinoMapa : .grupoInicial)
+    }
     
     var body: some View {
         GeometryReader { geo in
