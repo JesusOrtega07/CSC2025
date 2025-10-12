@@ -1,0 +1,44 @@
+//
+//  UserModel.swift
+//  CSC2025
+//
+//  Created by Jesus Ortega on 11/10/25.
+//
+
+import Foundation
+
+struct User {
+    var id = UUID()
+    var name: String
+    var profileIconName: String
+    var email: String
+    var password: String
+    var hasDisability: Bool
+    var nationality: Nationality
+    var disabilities: [Disability]
+    var language: Language
+}
+
+enum Nationality{
+    case mexican
+    case american
+    case french
+    case portuguese
+    case italian
+}
+
+enum Language{
+    case spanish
+    case english
+    case french
+    case portuguese
+    case italian
+}
+
+enum Disability{
+    case visual
+    case hearing
+    case voice
+    case movility
+    case none
+}
