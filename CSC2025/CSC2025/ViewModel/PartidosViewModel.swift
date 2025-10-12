@@ -40,7 +40,7 @@ class PartidosViewModel: ObservableObject {
             PartidoStruc(
                 equipoLocal: "Argentina",
                 equipoVisitante: "Peru",
-                etapa: "Cuartos de Final",
+                etapa: "Fase de Grupos",
                 hora: "14:00",
                 fecha: "20 Nov 2025",
                 estadio: "Estadio Azteca",
@@ -48,15 +48,15 @@ class PartidosViewModel: ObservableObject {
             PartidoStruc(
                 equipoLocal: "Brasil",
                 equipoVisitante: "Francia",
-                etapa: "Semifinal",
+                etapa: "Fase de Grupos",
                 hora: "16:30",
                 fecha: "25 Nov 2025",
                 estadio: "Estadio Azteca",
             ),
             PartidoStruc(
                 equipoLocal: "Italia",
-                equipoVisitante: "Holanda",
-                etapa: "Final",
+                equipoVisitante: "Reino unido",
+                etapa: "Fase de Grupos",
                 hora: "19:00",
                 fecha: "30 Nov 2025",
                 estadio: "Estadio Azteca",

@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct CustomTabView: View {
-    @State private var selectedTab: Tab = .inicio
+    @StateObject private var viewModel = ViewPrincipalViewModel() 
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
     
@@ -15,7 +15,7 @@ struct CustomTabView: View {
         GeometryReader { geo in
             ZStack {
                 Group {
-                    switch selectedTab {
+                    switch viewModel.selectedTab {
                     case .inicio:
                         ViewPrincipal()
                             .environmentObject(languageManager)
@@ -24,7 +24,7 @@ struct CustomTabView: View {
                     case .grupos:
                         ExplorarView()
                     case .partidos:
-                        ExplorarView()
+                        PartidosView()
                     case .perfil:
                         ExplorarView()
                     }
@@ -34,13 +34,14 @@ struct CustomTabView: View {
                 VStack {
                     Spacer()
                     CustomTabBarView(
-                        selectedTab: $selectedTab,
+                        selectedTab: $viewModel.selectedTab,
                         animation: animation
                     )
                 }
                 .position(x: geo.size.width * 0.5, y: geo.size.height * 0.53)
             }
         }
+        .environmentObject(viewModel)
     }
 }
 

@@ -14,6 +14,7 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var selectedFilter: String
     @Published var showChatView: Bool = false
     @Published var showMapView: Bool = false
+    @Published var selectedTab: Tab = .inicio
     @Published var featureItems: [FeatureItem]
 
     init(
@@ -39,7 +40,6 @@ class ViewPrincipalViewModel: ObservableObject {
                 imagen: "ZayuMaps",
                 texto: "Viaja acompañado de Zayu, tu guia mundialista.",
                 fondo: .moradoMexicano
-                
             )
         ]
     }
@@ -50,20 +50,28 @@ class ViewPrincipalViewModel: ObservableObject {
 
     func exploreButtonTapped() {
         print("Explorar presionado")
+        selectedTab = .explorar
     }
 
     func handleFeatureSelection(_ index: Int) {
         let item = featureItems[index]
         print("Botón \(index + 1) presionado: \(item.imagen)")
         
-        if index == 1 {
+        switch index {
+        case 1:
             showChatView = true
-        }else if index == 2{
-            showMapView = true
+        case 2:
+            selectedTab = .explorar
+        default:
+            break
         }
     }
 
     func handlePartidoSelection(local: String, visitante: String) {
         print("Partido seleccionado: \(local) vs \(visitante)")
+    }
+    
+    func changeTab(_ tab: Tab) {
+        selectedTab = tab
     }
 }
