@@ -8,12 +8,14 @@ import SwiftUI
 
 struct LogIn: View {
     @StateObject private var viewModel = LogInViewModel()
+    @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
         NavigationStack {
             if viewModel.isLoggedIn {
                 CustomTabView()
+                    .environmentObject(userManager)
                     .environmentObject(LanguageManager())
                     .transition(.move(edge: .trailing))
             } else {
@@ -73,8 +75,11 @@ struct LogIn: View {
                                     .padding(.horizontal)
                                     .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
                                     .padding(.bottom, geo.size.width * 0.03)
+                                    
                                     CustomButton(
-                                        action: { viewModel.login() },
+                                        action: {
+                                            viewModel.login(userManager: userManager)
+                                        },
                                         style: .standard(
                                             fontColor: .white,
                                             backgroundColor: .verdeMexicano,
@@ -129,6 +134,11 @@ struct LogIn: View {
                         }
                     }
                 }
+                .alert("Error", isPresented: $viewModel.showError) {
+                    Button("OK", role: .cancel) { }
+                } message: {
+                    Text(viewModel.errorMessage)
+                }
             }
         }
     }
@@ -136,5 +146,6 @@ struct LogIn: View {
 
 #Preview {
     LogIn()
+        .environmentObject(UserManager())
         .environmentObject(LanguageManager())
 }

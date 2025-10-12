@@ -7,9 +7,10 @@
 import SwiftUI
 
 struct CustomTabView: View {
-    @StateObject private var viewModel = ViewPrincipalViewModel() 
+    @StateObject private var viewModel = ViewPrincipalViewModel()
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var userManager: UserManager
     
     var body: some View {
         GeometryReader { geo in
@@ -18,15 +19,21 @@ struct CustomTabView: View {
                     switch viewModel.selectedTab {
                     case .inicio:
                         ViewPrincipal()
+                            .environmentObject(viewModel)
+                            .environmentObject(userManager)
                             .environmentObject(languageManager)
                     case .explorar:
                         ExplorarView()
+                            .environmentObject(userManager)
                     case .grupos:
                         ExplorarView()
+                            .environmentObject(userManager) 
                     case .partidos:
                         PartidosView()
+                            .environmentObject(userManager)
                     case .perfil:
                         ExplorarView()
+                            .environmentObject(userManager)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -47,5 +54,6 @@ struct CustomTabView: View {
 
 #Preview {
     CustomTabView()
+        .environmentObject(UserManager())
         .environmentObject(LanguageManager())
 }

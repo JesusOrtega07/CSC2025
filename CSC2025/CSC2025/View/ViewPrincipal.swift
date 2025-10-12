@@ -4,10 +4,16 @@
 //
 //  Created by Dan Figueroa on 06/10/25.
 //
+//
+//  ViewPrincipal.swift
+//  CSC2025
+//
+
 import SwiftUI
 
 struct ViewPrincipal: View {
-    @EnvironmentObject var viewModel: ViewPrincipalViewModel
+    @EnvironmentObject var userManager: UserManager
+    @StateObject private var viewModel = ViewPrincipalViewModel()
     @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     
@@ -19,10 +25,10 @@ struct ViewPrincipal: View {
                 
                 CustomUserProfile(
                     style: .welcomeCard(
-                        username: viewModel.username,
+                        username: userManager.currentUser?.name ?? viewModel.username,
                         borderColor: .verdeMexicano,
                         textSize: 18,
-                        imageName: viewModel.userImage
+                        imageName: userManager.currentUser?.profileIconName ?? viewModel.userImage
                     )
                 )
                 .padding(.bottom, geo.size.height * 0.9)
@@ -73,7 +79,7 @@ struct ViewPrincipal: View {
                         ZStack {
                             CustomUserProfile(
                                 style: .auraProfile(
-                                    imageName: viewModel.userImage,
+                                    imageName: userManager.currentUser?.profileIconName ?? viewModel.userImage,
                                     auraColors: [
                                         .verdeMexicano,
                                         .verdeMexicano.opacity(0.8),
@@ -191,6 +197,7 @@ struct ViewPrincipal: View {
 
 #Preview {
     ViewPrincipal()
+        .environmentObject(UserManager())
         .environmentObject(ViewPrincipalViewModel())
         .environmentObject(LanguageManager())
 }

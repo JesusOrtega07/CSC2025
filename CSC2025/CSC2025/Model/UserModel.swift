@@ -17,6 +17,7 @@ struct User {
     var nationality: Nationality
     var disabilities: [Disability]
     var language: Language
+    var ubicacion: [String]
 }
 
 enum Nationality{

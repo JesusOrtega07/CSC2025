@@ -8,6 +8,7 @@ import SwiftUI
 import MapKit
 
 struct MapView: View {
+    @EnvironmentObject var userManager: UserManager
     @StateObject private var locationManager = LocationManager()
     @State private var hasCenteredInitially = false
     
@@ -38,7 +39,8 @@ struct MapView: View {
                 coordinate: locationManager.userLocation ?? defaultCoordinate,
                 showUserLocation: locationManager.userLocation != nil,
                 hasCenteredInitially: $hasCenteredInitially,
-                estadios: estadios // Pasar los estadios al mapa
+                estadios: estadios,
+                userImageName: userManager.currentUser?.profileIconName ?? "user2" // Usar imagen del usuario
             )
             .edgesIgnoringSafeArea(.all)
             
@@ -87,8 +89,10 @@ struct Estadio {
 // MARK: - AuraAnnotationView para mostrar el CustomUserProfile en el mapa
 class AuraAnnotationView: MKAnnotationView {
     private var hostingController: UIHostingController<CustomUserProfile>?
+    private var currentImageName: String
     
-    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+    init(annotation: MKAnnotation?, reuseIdentifier: String?, userImageName: String = "user2") {
+        self.currentImageName = userImageName
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         self.frame = CGRect(x: 0, y: 0, width: 80, height: 80)
         self.backgroundColor = .clear
@@ -96,6 +100,7 @@ class AuraAnnotationView: MKAnnotationView {
     }
     
     required init?(coder aDecoder: NSCoder) {
+        self.currentImageName = "user2"
         super.init(coder: aDecoder)
         setupAuraView()
     }
@@ -103,7 +108,7 @@ class AuraAnnotationView: MKAnnotationView {
     private func setupAuraView() {
         let auraProfile = CustomUserProfile(
             style: .auraProfile(
-                imageName: "user2",
+                imageName: currentImageName,
                 auraColors: [.blue, .purple, .cyan],
                 size: 40
             )
@@ -115,6 +120,14 @@ class AuraAnnotationView: MKAnnotationView {
         
         self.addSubview(hostingController.view)
         self.hostingController = hostingController
+    }
+    
+    func updateImage(_ imageName: String) {
+        currentImageName = imageName
+        hostingController?.willMove(toParent: nil)
+        hostingController?.view.removeFromSuperview()
+        hostingController = nil
+        setupAuraView()
     }
     
     override func prepareForReuse() {
@@ -156,6 +169,7 @@ struct Map3DView: UIViewRepresentable {
     var showUserLocation: Bool = true
     @Binding var hasCenteredInitially: Bool
     var estadios: [Estadio] = []
+    var userImageName: String = "user2" // Nueva propiedad para la imagen del usuario
     
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView()
@@ -181,6 +195,9 @@ struct Map3DView: UIViewRepresentable {
             centerMap(on: uiView, coordinate: coordinate)
             hasCenteredInitially = true
         }
+        
+        // Actualizar el coordinator con la nueva imagen del usuario
+        context.coordinator.userImageName = userImageName
     }
     
     private func updateAnnotations(on mapView: MKMapView) {
@@ -236,21 +253,35 @@ struct Map3DView: UIViewRepresentable {
     }
     
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(userImageName: userImageName)
     }
     
     class Coordinator: NSObject, MKMapViewDelegate {
+        var userImageName: String
+        
+        init(userImageName: String = "user2") {
+            self.userImageName = userImageName
+        }
+        
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
-            // Si es la ubicación del usuario, usar AuraAnnotationView
+            // Si es la ubicación del usuario, usar AuraAnnotationView con la imagen del usuario
             if annotation.title == "Mi Ubicación Actual" {
                 let identifier = "AuraAnnotation"
                 var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
                 
                 if annotationView == nil {
-                    annotationView = AuraAnnotationView(annotation: annotation, reuseIdentifier: identifier)
+                    annotationView = AuraAnnotationView(
+                        annotation: annotation,
+                        reuseIdentifier: identifier,
+                        userImageName: userImageName
+                    )
                     annotationView?.canShowCallout = true
                 } else {
                     annotationView?.annotation = annotation
+                    // Actualizar la imagen si es necesario
+                    if let auraView = annotationView as? AuraAnnotationView {
+                        auraView.updateImage(userImageName)
+                    }
                 }
                 
                 return annotationView
@@ -279,4 +310,5 @@ struct Map3DView: UIViewRepresentable {
 
 #Preview {
     MapView()
+        .environmentObject(UserManager()) // Agregar UserManager al preview
 }
