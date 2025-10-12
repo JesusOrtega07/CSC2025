@@ -54,17 +54,17 @@ class ViewPrincipalViewModel: ObservableObject {
     }
 
     func handleFeatureSelection(_ index: Int) {
-        let item = featureItems[index]
-        print("Botón \(index + 1) presionado: \(item.imagen)")
-        
-        switch index {
-        case 0:
-            print("Cámara seleccionada")
-        case 1:
-            showChatView = true
-        case 2:
-            selectedTab = .explorar
-            print("Cambiando a pestaña explorar")
+            let item = featureItems[index]
+            print("Botón \(index + 1) presionado: \(item.imagen)")
+            
+            switch index {
+            case 0:
+                print("Cámara seleccionada")
+            case 1:
+                showChatView = true
+            case 2:
+                selectedTab = .explorar
+                print("Cambiando a pestaña explorar - Tab actual: \(selectedTab)")
         default:
             break
         }

@@ -13,7 +13,7 @@ import SwiftUI
 
 struct ViewPrincipal: View {
     @EnvironmentObject var userManager: UserManager
-    @StateObject private var viewModel = ViewPrincipalViewModel()
+    @EnvironmentObject var viewModel: ViewPrincipalViewModel
     @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
     
