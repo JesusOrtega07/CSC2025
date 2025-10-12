@@ -103,7 +103,7 @@ class AuraAnnotationView: MKAnnotationView {
     private func setupAuraView() {
         let auraProfile = CustomUserProfile(
             style: .auraProfile(
-                imageName: "memoji6",
+                imageName: "user2",
                 auraColors: [.blue, .purple, .cyan],
                 size: 40
             )

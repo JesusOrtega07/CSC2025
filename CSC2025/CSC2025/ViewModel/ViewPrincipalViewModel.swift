@@ -19,7 +19,7 @@ class ViewPrincipalViewModel: ObservableObject {
 
     init(
         username: String = "Andy",
-        userImage: String = "memoji6",
+        userImage: String = "user2",
         selectedFilter: String = "Cerca de ti"
     ) {
         self.username = username

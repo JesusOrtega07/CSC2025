@@ -10,6 +10,8 @@ struct Register: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel = RegisterViewModel()
     @EnvironmentObject var languageManager: LanguageManager
+    
+    let availableImages = ["user1", "user2", "user3", "user4", "user5", "user6"]
 
     var body: some View {
         if viewModel.isLoggedIn {
@@ -21,7 +23,7 @@ struct Register: View {
                 ZStack {
                     Rectangle()
                         .overlay(
-                            VStack(spacing: geo.size.height * 0.023) {
+                            VStack(spacing: geo.size.height * 0.016) {
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register_title"] ?? "Registro en MatchÜp")
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.055))
                                     .foregroundColor(.black)
@@ -32,6 +34,44 @@ struct Register: View {
                                     .foregroundColor(.black)
                                     .bold()
                                     .padding(.bottom, geo.size.width * 0.03)
+                                
+                                VStack(spacing: 8) {
+                                    Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["profile_picture"] ?? "Foto de perfil")
+                                        .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
+                                        .foregroundColor(.black)
+                                        .bold()
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, geo.size.width * 0.08)
+                                    
+                                    Button(action: {
+                                        viewModel.showImagePicker = true
+                                    }) {
+                                        HStack(spacing: 12) {
+                                            Image(viewModel.selectedImage)
+                                                .resizable()
+                                                .frame(width: 25, height: 25)
+                                                .cornerRadius(6)
+                                            
+                                            Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["choose_photo"] ?? "Elegir foto")
+                                                .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.025))
+                                                .foregroundColor(.black)
+                                            
+                                            Spacer()
+                                            
+                                            Image(systemName: "photo.on.rectangle")
+                                                .font(.system(size: 16))
+                                                .foregroundColor(.verdeMexicano)
+                                        }
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(Color.white)
+                                        .cornerRadius(geo.size.width * 0.02)
+                                        .shadow(color: .gray, radius: geo.size.width * 0.008, x: 0, y: geo.size.height * 0.004)
+                                    }
+                                    .frame(maxWidth: geo.size.width * 0.6)
+                                    .padding(.horizontal)
+                                }
+                                .padding(.bottom, geo.size.width * 0.01)
                                 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name"] ?? "Nombre")
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
@@ -158,9 +198,9 @@ struct Register: View {
                             }
                         )
                         .foregroundColor(.white)
-                        .frame(width: geo.size.width * 0.92, height: geo.size.height * 0.80)
+                        .frame(width: geo.size.width * 0.92, height: geo.size.height * 0.85)
                         .cornerRadius(geo.size.width * 0.07)
-                        .position(x: geo.size.width / 2, y: geo.size.height * 0.39)
+                        .position(x: geo.size.width / 2, y: geo.size.height * 0.43)
                         .allowsHitTesting(true)
 
                     Logo(
@@ -176,13 +216,20 @@ struct Register: View {
                             animationEnabled: true
                         )
                     )
-                    .position(x: geo.size.width * 0.36, y: geo.size.height * 0.90)
+                    .position(x: geo.size.width * 0.34, y: geo.size.height * 0.93)
                     .allowsHitTesting(false)
                 }
                 .sheet(isPresented: $viewModel.showConfiguration) {
                     Configuration()
                         .environmentObject(languageManager)
                         .presentationDetents([.large])
+                }
+                .sheet(isPresented: $viewModel.showImagePicker) {
+                    ImagePickerComponent(
+                        selectImage: $viewModel.selectedImage,
+                        availableImages: availableImages
+                    )
+                    .presentationDetents([.medium])
                 }
             }
         }
