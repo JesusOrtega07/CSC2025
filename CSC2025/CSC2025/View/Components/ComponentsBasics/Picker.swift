@@ -12,7 +12,7 @@ struct LanguagePicker: View {
     var body: some View {
         VStack(alignment: .center) {
             Button(action: { withAnimation { expanded.toggle() } }) {
-                VStack(spacing: 5) {
+                HStack(spacing: 5) {
                     Image(selectedLanguage.imageName)
                         .resizable()
                         .frame(width: 30, height: 30)
@@ -25,17 +25,18 @@ struct LanguagePicker: View {
                         .font(.system(size: 12, weight: .bold))
                 }
                 .padding(5)
-                .cornerRadius(8)
+                .glassEffect()
+                .cornerRadius(10)
             }
             
             if expanded {
-                VStack(alignment: .center, spacing: 5) {
+                VStack(alignment: .leading, spacing: 5) {
                     ForEach(IdiomasEnum.allCases, id: \.self) { lang in
                         Button(action: {
                             selectedLanguage = lang
                             withAnimation { expanded = false }
                         }) {
-                            VStack(spacing: 5) {
+                            HStack(spacing: 5) {
                                 Image(lang.imageName)
                                     .resizable()
                                     .frame(width: 30, height: 30)
@@ -45,7 +46,7 @@ struct LanguagePicker: View {
                                     .bold()
                             }
                             .padding(5)
-                        }
+                        }.glassEffect()
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
@@ -89,14 +90,7 @@ struct ImagePickerComponent: View {
 }
 
 #Preview {
-    @Previewable @State var selectedImage = "user1"
-  
-    let sampleImages = ["user1", "user2", "user3", "user4", "user5", "user6"]
-    
-    return ImagePickerComponent(
-        selectImage: $selectedImage,
-        availableImages: sampleImages
-    )
+
 }
 
 
