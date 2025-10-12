@@ -17,7 +17,7 @@ struct User {
     var nationality: Nationality
     var disabilities: [Disability]
     var language: Language
-    var ubicacion: [String]
+    var coordenadas: (lat: Double, lon: Double)
 }
 
 enum Nationality{
