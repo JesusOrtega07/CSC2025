@@ -44,22 +44,9 @@ struct Configuration: View {
                         .environmentObject(languageManager)
                     
                     Spacer()
-                    
-                    CustomButton(
-                        action: { viewModel.saveConfiguration() },
-                        style: .standard(
-                            fontColor: .white,
-                            backgroundColor: .verdeMexicano,
-                            buttonName: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["continue"] ?? "Continuar",
-                            fontName: "Rammetto One",
-                            fontSize: geo.size.width * 0.04,
-                            width: geo.size.width * 0.45,
-                            height: geo.size.height * 0.06
-                        )
-                    )
-                    .padding(.bottom, geo.size.height * 0.05)
+
                 }
-                .padding(.top, geo.size.height * 0.06)
+                .padding(.top, geo.size.height * 0.0)
                 .padding()
             }
         }

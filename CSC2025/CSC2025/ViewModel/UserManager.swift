@@ -14,7 +14,7 @@ class UserManager: ObservableObject {
     private let referenciaLat = 14.8768616736667
     private let referenciaLon = -92.25861461636524
 
-    private let defaultUsers: [User] = [
+    public let defaultUsers: [User] = [
         User(
             name: "Ana García",
             profileIconName: "user1",
