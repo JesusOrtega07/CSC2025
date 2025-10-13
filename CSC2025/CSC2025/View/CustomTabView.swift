@@ -4,6 +4,11 @@
 //
 //  Created by Dan Figueroa on 07/10/25.
 //
+//
+//  CustomTabView.swift
+//  CSC2025
+//
+
 import SwiftUI
 
 struct CustomTabView: View {
@@ -23,16 +28,16 @@ struct CustomTabView: View {
                             .environmentObject(userManager)
                             .environmentObject(languageManager)
                     case .explorar:
-                        ExplorarView()
+                        ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
                             .environmentObject(userManager)
                     case .grupos:
-                        ExplorarView()
-                            .environmentObject(userManager) 
+                        ExplorarView(modoMapaInicial: .both)
+                            .environmentObject(userManager)
                     case .partidos:
                         PartidosView()
                             .environmentObject(userManager)
                     case .perfil:
-                        ExplorarView()
+                        ExplorarView(modoMapaInicial: .both)
                             .environmentObject(userManager)
                     }
                 }

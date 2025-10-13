@@ -9,11 +9,12 @@ import MapKit
 internal import Combine
 
 class MapViewModel: ObservableObject {
-    @Published var mapMode: MapMode = .both
+    @Published var mapMode: MapMode
     @Published var hasCenteredInitially = false
     
     let defaultCoordinate = CLLocationCoordinate2D(latitude: 14.89465690924782, longitude: -92.27133893940712)
     
+    // Coordenadas de los estadios
     let estadios: [Estadio] = [
         Estadio(
             nombre: "Estadio Azteca",
@@ -31,6 +32,11 @@ class MapViewModel: ObservableObject {
             coordinate: CLLocationCoordinate2D(latitude: 25.6506, longitude: -100.2921)
         )
     ]
+    
+    // Nuevo inicializador que acepta modo inicial
+    init(initialMode: MapMode = .both) {
+        self.mapMode = initialMode
+    }
     
     func changeMapMode(_ mode: MapMode) {
         mapMode = mode

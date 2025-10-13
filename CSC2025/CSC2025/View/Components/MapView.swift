@@ -4,14 +4,17 @@
 //
 //  Created by Dan Figueroa on 10/10/25.
 //
-
 import SwiftUI
 import MapKit
 
 struct MapView: View {
     @EnvironmentObject var userManager: UserManager
     @StateObject private var locationManager = LocationManager()
-    @StateObject private var viewModel = MapViewModel()
+    @StateObject private var viewModel: MapViewModel
+    
+    init(initialMode: MapMode = .both) {
+        _viewModel = StateObject(wrappedValue: MapViewModel(initialMode: initialMode))
+    }
     
     var body: some View {
         ZStack {
@@ -26,6 +29,7 @@ struct MapView: View {
             ).edgesIgnoringSafeArea(.all)
             
             VStack {
+                // Selector de modo del mapa
                 HStack {
                     Spacer()
                     VStack(spacing: 10) {
@@ -65,8 +69,8 @@ struct MapView: View {
                             }
                         }
                     }
-                    .padding(.trailing, 320)
-                    .padding(.bottom, 80)
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 150)
                 }
             }
         }
