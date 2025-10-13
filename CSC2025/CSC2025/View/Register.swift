@@ -222,7 +222,7 @@ struct Register: View {
                 .sheet(isPresented: $viewModel.showConfiguration) {
                     Configuration()
                         .environmentObject(languageManager)
-                        .presentationDetents([.large])
+                        .presentationDetents([.fraction(0.72)])
                 }
                 .sheet(isPresented: $viewModel.showImagePicker) {
                     ImagePickerComponent(

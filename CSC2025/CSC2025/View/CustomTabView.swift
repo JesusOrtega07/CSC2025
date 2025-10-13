@@ -4,12 +4,18 @@
 //
 //  Created by Dan Figueroa on 07/10/25.
 //
+//
+//  CustomTabView.swift
+//  CSC2025
+//
+
 import SwiftUI
 
 struct CustomTabView: View {
-    @StateObject private var viewModel = ViewPrincipalViewModel() 
+    @StateObject private var viewModel = ViewPrincipalViewModel()
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var userManager: UserManager
     
     var body: some View {
         GeometryReader { geo in
@@ -18,15 +24,21 @@ struct CustomTabView: View {
                     switch viewModel.selectedTab {
                     case .inicio:
                         ViewPrincipal()
+                            .environmentObject(viewModel)
+                            .environmentObject(userManager)
                             .environmentObject(languageManager)
                     case .explorar:
-                        ExplorarView()
+                        ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
+                            .environmentObject(userManager)
                     case .grupos:
-                        ExplorarView()
+                        ExplorarView(modoMapaInicial: .both)
+                            .environmentObject(userManager)
                     case .partidos:
                         PartidosView()
+                            .environmentObject(userManager)
                     case .perfil:
-                        ExplorarView()
+                        ExplorarView(modoMapaInicial: .both)
+                            .environmentObject(userManager)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -47,5 +59,6 @@ struct CustomTabView: View {
 
 #Preview {
     CustomTabView()
+        .environmentObject(UserManager())
         .environmentObject(LanguageManager())
 }

@@ -4,6 +4,7 @@
 //
 //  Created by Dan Figueroa on 09/10/25.
 //
+
 import Foundation
 import SwiftUI
 internal import Combine
@@ -16,6 +17,7 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var showMapView: Bool = false
     @Published var selectedTab: Tab = .inicio
     @Published var featureItems: [FeatureItem]
+    @Published var mapaModoInicial: MapMode = .both
 
     init(
         username: String = "Andy",
@@ -49,7 +51,8 @@ class ViewPrincipalViewModel: ObservableObject {
     }
 
     func exploreButtonTapped() {
-        print("Explorar presionado")
+        print("Explorar presionado - Modo: Usuarios")
+        mapaModoInicial = .users
         selectedTab = .explorar
     }
 
@@ -58,9 +61,13 @@ class ViewPrincipalViewModel: ObservableObject {
         print("Botón \(index + 1) presionado: \(item.imagen)")
         
         switch index {
+        case 0:
+            print("Cámara seleccionada")
         case 1:
             showChatView = true
         case 2:
+            print("Mapa seleccionado - Modo: Estadios")
+            mapaModoInicial = .stadiums
             selectedTab = .explorar
         default:
             break
@@ -72,6 +79,9 @@ class ViewPrincipalViewModel: ObservableObject {
     }
     
     func changeTab(_ tab: Tab) {
+        if tab == .explorar {
+            mapaModoInicial = .both
+        }
         selectedTab = tab
     }
 }

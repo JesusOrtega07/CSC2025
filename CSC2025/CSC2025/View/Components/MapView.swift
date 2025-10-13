@@ -8,275 +8,90 @@ import SwiftUI
 import MapKit
 
 struct MapView: View {
+    @EnvironmentObject var userManager: UserManager
     @StateObject private var locationManager = LocationManager()
-    @State private var hasCenteredInitially = false
+    @StateObject private var viewModel: MapViewModel
     
-    private let defaultCoordinate = CLLocationCoordinate2D(latitude: 14.89465690924782, longitude: -92.27133893940712)
-    
-    // Coordenadas de los 3 estadios
-    private let estadios: [Estadio] = [
-        Estadio(
-            nombre: "Estadio Azteca",
-            ciudad: "Ciudad de México",
-            coordinate: CLLocationCoordinate2D(latitude: 19.3028, longitude: -99.1506)
-        ),
-        Estadio(
-            nombre: "Estadio Guadalajara",
-            ciudad: "Guadalajara",
-            coordinate: CLLocationCoordinate2D(latitude: 20.6815, longitude: -103.4634)
-        ),
-        Estadio(
-            nombre: "Estadio Monterrey",
-            ciudad: "Monterrey",
-            coordinate: CLLocationCoordinate2D(latitude: 25.6506, longitude: -100.2921)
-        )
-    ]
+    init(initialMode: MapMode = .both) {
+        _viewModel = StateObject(wrappedValue: MapViewModel(initialMode: initialMode))
+    }
     
     var body: some View {
         ZStack {
-            Map3DView(
-                coordinate: locationManager.userLocation ?? defaultCoordinate,
+            IntegratedMapView(
+                coordinate: locationManager.userLocation ?? viewModel.defaultCoordinate,
                 showUserLocation: locationManager.userLocation != nil,
-                hasCenteredInitially: $hasCenteredInitially,
-                estadios: estadios // Pasar los estadios al mapa
-            )
-            .edgesIgnoringSafeArea(.all)
+                hasCenteredInitially: $viewModel.hasCenteredInitially,
+                estadios: viewModel.estadios,
+                users: userManager.defaultUsers,
+                currentUserImageName: userManager.currentUser?.profileIconName ?? "user1",
+                mapMode: viewModel.mapMode
+            ).edgesIgnoringSafeArea(.all)
             
             VStack {
-                Spacer()
+                // Selector de modo del mapa
                 HStack {
                     Spacer()
-                    Button(action: {
+                    VStack(spacing: 10) {
+                        MapModeButton(
+                            title: "Usuarios",
+                            systemImage: "person.2.fill",
+                            isSelected: viewModel.mapMode == .users,
+                            action: { viewModel.changeMapMode(.users) }
+                        )
+                        
+                        MapModeButton(
+                            title: "Estadios",
+                            systemImage: "soccerball",
+                            isSelected: viewModel.mapMode == .stadiums,
+                            action: { viewModel.changeMapMode(.stadiums) }
+                        )
+                        
+                        MapModeButton(
+                            title: "Ambos",
+                            systemImage: "square.grid.2x2",
+                            isSelected: viewModel.mapMode == .both,
+                            action: { viewModel.changeMapMode(.both) }
+                        )
+                    }
+                    .padding(.trailing, 10)
+                }
+                
+                Spacer()
+                
+                HStack {
+                    Spacer()
+                    LocationButton {
                         if let userLocation = locationManager.userLocation {
-                            hasCenteredInitially = false
+                            viewModel.resetCentering()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                                hasCenteredInitially = false
+                                viewModel.resetCentering()
                             }
                         }
-                    }) {
-                        Image(systemName: "location.fill")
-                            .foregroundColor(.white)
-                            .frame(width: 50, height: 50)
-                            .background(Color.blue)
-                            .clipShape(Circle())
-                            .shadow(radius: 4)
                     }
                     .padding(.trailing, 20)
-                    .padding(.bottom, 60)
+                    .padding(.bottom, 150)
                 }
             }
         }
         .onAppear {
             locationManager.requestLocationPermission()
         }
-        .onChange(of: locationManager.userLocation != nil) { hasLocation in
-            if hasLocation && !hasCenteredInitially {
-                hasCenteredInitially = false
+        .onChange(of: locationManager.userLocation) { newLocation in
+            if newLocation != nil && !viewModel.hasCenteredInitially {
+                viewModel.resetCentering()
             }
         }
     }
 }
 
-// Modelo para los estadios
-struct Estadio {
-    let nombre: String
-    let ciudad: String
-    let coordinate: CLLocationCoordinate2D
-}
-
-// MARK: - AuraAnnotationView para mostrar el CustomUserProfile en el mapa
-class AuraAnnotationView: MKAnnotationView {
-    private var hostingController: UIHostingController<CustomUserProfile>?
-    
-    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
-        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        self.frame = CGRect(x: 0, y: 0, width: 80, height: 80)
-        self.backgroundColor = .clear
-        setupAuraView()
-    }
-    
-    required init?(coder aDecoder: NSCoder) {
-        super.init(coder: aDecoder)
-        setupAuraView()
-    }
-    
-    private func setupAuraView() {
-        let auraProfile = CustomUserProfile(
-            style: .auraProfile(
-                imageName: "user2",
-                auraColors: [.blue, .purple, .cyan],
-                size: 40
-            )
-        )
-        
-        let hostingController = UIHostingController(rootView: auraProfile)
-        hostingController.view.backgroundColor = .clear
-        hostingController.view.frame = self.bounds
-        
-        self.addSubview(hostingController.view)
-        self.hostingController = hostingController
-    }
-    
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        hostingController?.willMove(toParent: nil)
-        hostingController?.view.removeFromSuperview()
-        hostingController = nil
-        setupAuraView()
-    }
-}
-
-// MARK: - EstadioAnnotationView para mostrar los estadios
-class EstadioAnnotationView: MKAnnotationView {
-    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
-        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        self.frame = CGRect(x: 0, y: 0, width: 50, height: 50)
-        self.backgroundColor = .clear
-        setupEstadioView()
-    }
-    
-    required init?(coder aDecoder: NSCoder) {
-        super.init(coder: aDecoder)
-        setupEstadioView()
-    }
-    
-    private func setupEstadioView() {
-        let imageView = UIImageView(
-            image: UIImage(systemName: "soccerball")?
-                .withTintColor(.red, renderingMode: .alwaysOriginal)
-        )
-        imageView.frame = self.bounds
-        imageView.contentMode = .scaleAspectFit
-        self.addSubview(imageView)
-    }
-}
-
-struct Map3DView: UIViewRepresentable {
-    var coordinate: CLLocationCoordinate2D
-    var showUserLocation: Bool = true
-    @Binding var hasCenteredInitially: Bool
-    var estadios: [Estadio] = []
-    
-    func makeUIView(context: Context) -> MKMapView {
-        let mapView = MKMapView()
-        mapView.showsUserLocation = false
-        mapView.delegate = context.coordinator
-    
-        mapView.isScrollEnabled = true
-        mapView.isZoomEnabled = true
-        mapView.isRotateEnabled = true
-        mapView.isPitchEnabled = true
-        mapView.showsCompass = true
-        mapView.showsScale = true
-        
-        return mapView
-    }
-    
-    func updateUIView(_ uiView: MKMapView, context: Context) {
-        updateAnnotations(on: uiView)
-
-        let isValidCoordinate = coordinate.latitude != 0 && coordinate.longitude != 0
-        
-        if !hasCenteredInitially && isValidCoordinate {
-            centerMap(on: uiView, coordinate: coordinate)
-            hasCenteredInitially = true
-        }
-    }
-    
-    private func updateAnnotations(on mapView: MKMapView) {
-        mapView.removeAnnotations(mapView.annotations)
-        
-        // Agregar annotation del usuario
-        if showUserLocation {
-            let userAnnotation = MKPointAnnotation()
-            userAnnotation.coordinate = coordinate
-            userAnnotation.title = "Mi Ubicación Actual"
-            mapView.addAnnotation(userAnnotation)
-        }
-        
-        // Agregar annotations de los estadios
-        for estadio in estadios {
-            let estadioAnnotation = MKPointAnnotation()
-            estadioAnnotation.coordinate = estadio.coordinate
-            estadioAnnotation.title = estadio.nombre
-            estadioAnnotation.subtitle = estadio.ciudad
-            mapView.addAnnotation(estadioAnnotation)
-        }
-    }
-    
-    private func centerMap(on mapView: MKMapView, coordinate: CLLocationCoordinate2D) {
-        // Crear una región que incluya todos los puntos (usuario + estadios)
-        var coordinates = [coordinate]
-        coordinates.append(contentsOf: estadios.map { $0.coordinate })
-        
-        var minLat = coordinates[0].latitude
-        var maxLat = coordinates[0].latitude
-        var minLon = coordinates[0].longitude
-        var maxLon = coordinates[0].longitude
-        
-        for coordinate in coordinates {
-            minLat = min(minLat, coordinate.latitude)
-            maxLat = max(maxLat, coordinate.latitude)
-            minLon = min(minLon, coordinate.longitude)
-            maxLon = max(maxLon, coordinate.longitude)
-        }
-        
-        let center = CLLocationCoordinate2D(
-            latitude: (minLat + maxLat) / 2,
-            longitude: (minLon + maxLon) / 2
-        )
-        
-        let span = MKCoordinateSpan(
-            latitudeDelta: (maxLat - minLat) * 1.3, // Margen adicional
-            longitudeDelta: (maxLon - minLon) * 1.3
-        )
-        
-        let region = MKCoordinateRegion(center: center, span: span)
-        mapView.setRegion(region, animated: true)
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator()
-    }
-    
-    class Coordinator: NSObject, MKMapViewDelegate {
-        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
-            // Si es la ubicación del usuario, usar AuraAnnotationView
-            if annotation.title == "Mi Ubicación Actual" {
-                let identifier = "AuraAnnotation"
-                var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
-                
-                if annotationView == nil {
-                    annotationView = AuraAnnotationView(annotation: annotation, reuseIdentifier: identifier)
-                    annotationView?.canShowCallout = true
-                } else {
-                    annotationView?.annotation = annotation
-                }
-                
-                return annotationView
-            }
-            // Si es un estadio, usar EstadioAnnotationView
-            else {
-                let identifier = "EstadioAnnotation"
-                var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
-                
-                if annotationView == nil {
-                    annotationView = EstadioAnnotationView(annotation: annotation, reuseIdentifier: identifier)
-                    annotationView?.canShowCallout = true
-                } else {
-                    annotationView?.annotation = annotation
-                }
-                
-                return annotationView
-            }
-        }
-        
-        func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
-            print("Annotation seleccionado: \(view.annotation?.title ?? "Desconocido")")
-        }
+extension CLLocationCoordinate2D: Equatable {
+    public static func == (lhs: CLLocationCoordinate2D, rhs: CLLocationCoordinate2D) -> Bool {
+        return lhs.latitude == rhs.latitude && lhs.longitude == rhs.longitude
     }
 }
 
 #Preview {
     MapView()
+        .environmentObject(UserManager())
 }

@@ -81,7 +81,7 @@ struct ChatView: View {
                                         try await chat.sendMessage(ChatVM.messageText)
                                             ChatVM.messageText = ""
                                     }
-                                }, style: .image(imageName: "balon", width: 40, height: 40))
+                                }, style: .image(imageName: "enviar", width: 40, height: 40))
                                 .disabled(chat.isLoading || ChatVM.messageText.isEmpty)
                                 
                             }.position(x: geo.size.width * 0.5, y: geo.size.height * 0.65)
