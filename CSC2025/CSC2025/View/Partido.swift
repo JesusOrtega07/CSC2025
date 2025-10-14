@@ -65,7 +65,7 @@ struct Partido: View {
                 
                 CustomButton(action: {
                     dismiss()
-                }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
+                }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.15, height: geo.size.height * 0.15))
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }.fullScreenCover(isPresented: $partidosViewModel.showMapView) {
