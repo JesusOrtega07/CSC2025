@@ -69,7 +69,7 @@ struct MapView: View {
                             }
                         }
                     }
-                    .padding(.trailing, 20)
+                    .padding(.trailing, 330)
                     .padding(.bottom, 150)
                 }
             }

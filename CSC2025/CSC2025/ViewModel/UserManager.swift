@@ -3,7 +3,6 @@
 //
 //  Created by Dan Figueroa on 12/10/25.
 //
-
 import Foundation
 import SwiftUI
 internal import Combine
@@ -112,6 +111,6 @@ class UserManager: ObservableObject {
                           to coordenadas2: (lat: Double, lon: Double)) -> Double {
         let latDiff = coordenadas2.lat - coordenadas1.lat
         let lonDiff = coordenadas2.lon - coordenadas1.lon
-        return sqrt(latDiff * latDiff + lonDiff * lonDiff) * 111.32 // Aproximación en km
+        return sqrt(latDiff * latDiff + lonDiff * lonDiff) * 111.32
     }
 }

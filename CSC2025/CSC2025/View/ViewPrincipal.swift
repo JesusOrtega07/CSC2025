@@ -4,11 +4,6 @@
 //
 //  Created by Dan Figueroa on 06/10/25.
 //
-//
-//  ViewPrincipal.swift
-//  CSC2025
-//
-
 import SwiftUI
 
 struct ViewPrincipal: View {
