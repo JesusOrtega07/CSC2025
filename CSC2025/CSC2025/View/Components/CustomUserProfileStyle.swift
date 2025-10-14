@@ -56,7 +56,7 @@ struct CustomUserProfile: View {
                     .clipShape(Circle())
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Bienvenido \(username)")
+                    Text("Bienvenid@ \(username)")
                         .font(.system(size: textSize, weight: .bold))
                         .foregroundColor(.primary)
                     

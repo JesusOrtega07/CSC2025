@@ -16,8 +16,8 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana García",
-            profileIconName: "user1",
+            name: "Ana",
+            profileIconName: "user4",
             email: "ana@matchup.com",
             password: "password123",
             hasDisability: true,
@@ -28,7 +28,7 @@ class UserManager: ObservableObject {
         ),
         User(
             name: "Carlos López",
-            profileIconName: "user3",
+            profileIconName: "user2",
             email: "carlos@matchup.com",
             password: "password123",
             hasDisability: false,
