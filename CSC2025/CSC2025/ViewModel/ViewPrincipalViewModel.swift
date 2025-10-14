@@ -18,7 +18,9 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var selectedTab: Tab = .inicio
     @Published var featureItems: [FeatureItem]
     @Published var mapaModoInicial: MapMode = .both
-
+    @Published var userLocation: (lat: Double, lon: Double) = (14.8768616736667, -92.25861461636524)
+    @Published var filterChanged: Bool = false
+    
     init(
         username: String = "Andy",
         userImage: String = "user2",
@@ -45,17 +47,22 @@ class ViewPrincipalViewModel: ObservableObject {
             )
         ]
     }
-
+    
     func selectFilter(_ filter: String) {
-        selectedFilter = filter
+        guard filter != selectedFilter else { return }
+        
+        withAnimation(.easeInOut(duration: 0.3)) {
+            selectedFilter = filter
+            filterChanged.toggle()
+        }
     }
-
+    
     func exploreButtonTapped() {
-        print("Explorar presionado - Modo: Usuarios")
-        mapaModoInicial = .users
+        print("Explorar presionado - Modo: Grupos")
+        mapaModoInicial = .groups
         selectedTab = .explorar
     }
-
+    
     func handleFeatureSelection(_ index: Int) {
         let item = featureItems[index]
         print("Botón \(index + 1) presionado: \(item.imagen)")
@@ -73,7 +80,7 @@ class ViewPrincipalViewModel: ObservableObject {
             break
         }
     }
-
+    
     func handlePartidoSelection(local: String, visitante: String) {
         print("Partido seleccionado: \(local) vs \(visitante)")
     }
@@ -83,5 +90,9 @@ class ViewPrincipalViewModel: ObservableObject {
             mapaModoInicial = .both
         }
         selectedTab = tab
+    }
+    
+    func updateUserLocation(lat: Double, lon: Double) {
+        userLocation = (lat, lon)
     }
 }

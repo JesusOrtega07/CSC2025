@@ -11,11 +11,20 @@ import SwiftUI
 struct CSC2025App: App {
     @StateObject private var languageManager = LanguageManager()
     @StateObject private var userManager = UserManager()
+    @StateObject private var groupManager: GroupManager
+    
+    init() {
+        let userManager = UserManager()
+        _userManager = StateObject(wrappedValue: userManager)
+        _groupManager = StateObject(wrappedValue: GroupManager(userManager: userManager))
+    }
+    
     var body: some Scene {
         WindowGroup {
             LogIn()
                 .environmentObject(userManager)
                 .environmentObject(languageManager)
+                .environmentObject(groupManager)
         }
     }
 }

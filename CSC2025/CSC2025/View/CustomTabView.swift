@@ -4,11 +4,6 @@
 //
 //  Created by Dan Figueroa on 07/10/25.
 //
-//
-//  CustomTabView.swift
-//  CSC2025
-//
-
 import SwiftUI
 
 struct CustomTabView: View {
@@ -16,9 +11,7 @@ struct CustomTabView: View {
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var userManager: UserManager
-    private var groupManager: GroupManager {
-        GroupManager(userManager: userManager)
-    }
+    @EnvironmentObject var groupManager: GroupManager
     
     var body: some View {
         GeometryReader { geo in
@@ -30,21 +23,26 @@ struct CustomTabView: View {
                             .environmentObject(viewModel)
                             .environmentObject(userManager)
                             .environmentObject(languageManager)
+                            .environmentObject(groupManager)
                     case .explorar:
                         ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
                             .environmentObject(userManager)
+                            .environmentObject(groupManager)
                     case .grupos:
                         ClubesView(
                             userManager: userManager,
                             groupManager: groupManager
                         )
                         .environmentObject(userManager)
+                        .environmentObject(groupManager)
                     case .partidos:
                         PartidosView()
                             .environmentObject(userManager)
+                            .environmentObject(groupManager)
                     case .perfil:
                         ExplorarView(modoMapaInicial: .both)
                             .environmentObject(userManager)
+                            .environmentObject(groupManager)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -67,4 +65,5 @@ struct CustomTabView: View {
     CustomTabView()
         .environmentObject(UserManager())
         .environmentObject(LanguageManager())
+        .environmentObject(GroupManager(userManager: UserManager()))
 }

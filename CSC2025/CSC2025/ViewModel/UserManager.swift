@@ -3,6 +3,7 @@
 //
 //  Created by Dan Figueroa on 12/10/25.
 //
+
 import Foundation
 import SwiftUI
 internal import Combine
@@ -15,59 +16,54 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana",
-            profileIconName: "user4",
+            name: "Ana García",
+            profileIconName: "user1",
             email: "ana@matchup.com",
             password: "password123",
             hasDisability: true,
             nationality: .mexican,
             disabilities: [.visual],
-            language: .spanish,
-            coordenadas: (14.8768616736667, -92.25861461636524)
+            language: .spanish
         ),
         User(
-            name: "Carlos",
+            name: "Carlos López",
             profileIconName: "user2",
             email: "carlos@matchup.com",
             password: "password123",
             hasDisability: false,
             nationality: .mexican,
             disabilities: [],
-            language: .spanish,
-            coordenadas: (14.878, -92.260)
+            language: .spanish
         ),
         User(
-            name: "María",
-            profileIconName: "user4",
+            name: "María Hernández",
+            profileIconName: "user3",
             email: "maria@matchup.com",
             password: "password123",
             hasDisability: true,
             nationality: .mexican,
             disabilities: [.movility],
-            language: .spanish,
-            coordenadas: (14.880, -92.255)
+            language: .spanish
         ),
         User(
-            name: "John",
-            profileIconName: "user2",
+            name: "John Smith",
+            profileIconName: "user4",
             email: "john@matchup.com",
             password: "password123",
             hasDisability: false,
             nationality: .american,
             disabilities: [],
-            language: .english,
-            coordenadas: (14.890, -92.270)
+            language: .english
         ),
         User(
-            name: "Sophie",
+            name: "Sophie Martin",
             profileIconName: "user5",
             email: "sophie@matchup.com",
             password: "password123",
             hasDisability: true,
             nationality: .french,
             disabilities: [.hearing],
-            language: .french,
-            coordenadas: (14.900, -92.240)
+            language: .french
         ),
         User(
             name: "Luisa Silva",
@@ -77,8 +73,7 @@ class UserManager: ObservableObject {
             hasDisability: false,
             nationality: .portuguese,
             disabilities: [],
-            language: .portuguese,
-            coordenadas: (14.850, -92.200)
+            language: .portuguese
         ),
         User(
             name: "Marco Russo",
@@ -88,8 +83,87 @@ class UserManager: ObservableObject {
             hasDisability: true,
             nationality: .italian,
             disabilities: [.visual, .movility],
-            language: .italian,
-            coordenadas: (14.920, -92.300)
+            language: .italian
+        ),
+        User(
+            name: "Elena Torres",
+            profileIconName: "user8",
+            email: "elena@matchup.com",
+            password: "password123",
+            hasDisability: false,
+            nationality: .mexican,
+            disabilities: [],
+            language: .spanish
+        ),
+        User(
+            name: "David Chen",
+            profileIconName: "user9",
+            email: "david@matchup.com",
+            password: "password123",
+            hasDisability: true,
+            nationality: .american,
+            disabilities: [.voice],
+            language: .english
+        ),
+        User(
+            name: "Isabella Rossi",
+            profileIconName: "user10",
+            email: "isabella@matchup.com",
+            password: "password123",
+            hasDisability: false,
+            nationality: .italian,
+            disabilities: [],
+            language: .italian
+        ),
+        User(
+            name: "Pierre Dubois",
+            profileIconName: "user11",
+            email: "pierre@matchup.com",
+            password: "password123",
+            hasDisability: true,
+            nationality: .french,
+            disabilities: [.hearing],
+            language: .french
+        ),
+        User(
+            name: "Miguel Ángel",
+            profileIconName: "user12",
+            email: "miguel@matchup.com",
+            password: "password123",
+            hasDisability: false,
+            nationality: .mexican,
+            disabilities: [],
+            language: .spanish
+        ),
+        User(
+            name: "Sara Johnson",
+            profileIconName: "user13",
+            email: "sara@matchup.com",
+            password: "password123",
+            hasDisability: true,
+            nationality: .american,
+            disabilities: [.movility],
+            language: .english
+        ),
+        User(
+            name: "Antonio Costa",
+            profileIconName: "user14",
+            email: "antonio@matchup.com",
+            password: "password123",
+            hasDisability: false,
+            nationality: .portuguese,
+            disabilities: [],
+            language: .portuguese
+        ),
+        User(
+            name: "Claire Moreau",
+            profileIconName: "user15",
+            email: "claire@matchup.com",
+            password: "password123",
+            hasDisability: true,
+            nationality: .french,
+            disabilities: [.visual],
+            language: .french
         )
     ]
     

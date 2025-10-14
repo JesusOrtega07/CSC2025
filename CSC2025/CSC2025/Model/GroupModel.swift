@@ -1,4 +1,3 @@
-//
 //  GroupModel.swift
 //  CSC2025
 //
@@ -8,7 +7,8 @@
 import Foundation
 import SwiftUI
 
-struct GroupModel: Identifiable{
+struct GroupModel: Identifiable,Equatable {
+    
     var id = UUID()
     var name: String
     var creator: User
@@ -19,23 +19,31 @@ struct GroupModel: Identifiable{
     var language: Language
     var nationality: Nationality
     var groupIconName: String
+    var coordenadas: (lat: Double, lon: Double)
+    
+    static func == (lhs: GroupModel, rhs: GroupModel) -> Bool {
+            return lhs.id == rhs.id
+        }
 }
 
-struct Comment:Identifiable {
+struct Comment: Identifiable ,Equatable{
     var id = UUID()
     var user: User
     var text: String
     var timestamp: Date
+    static func == (lhs: Comment, rhs: Comment) -> Bool {
+            return lhs.id == rhs.id
+        }
 }
 
 extension Nationality {
     var imageName: String {
         switch self {
-        case .mexican: return "Español"
-        case .american: return "Ingles"
-        case .french: return "Frances"
-        case .portuguese: return "Portugues"
-        case .italian: return "Italiano"
+        case .mexican: return "mexican_flag"
+        case .american: return "american_flag"
+        case .french: return "french_flag"
+        case .portuguese: return "portuguese_flag"
+        case .italian: return "italian_flag"
         }
     }
     
@@ -53,11 +61,11 @@ extension Nationality {
 extension Language {
     var imageName: String {
         switch self {
-        case .spanish: return "Español"
-        case .english: return "Ingles"
-        case .french: return "Frances"
-        case .portuguese: return "Portugues"
-        case .italian: return "Italiano"
+        case .spanish: return "spanish_lang"
+        case .english: return "english_lang"
+        case .french: return "french_lang"
+        case .portuguese: return "portuguese_lang"
+        case .italian: return "italian_lang"
         }
     }
     
@@ -71,6 +79,7 @@ extension Language {
         }
     }
 }
+
 extension GroupModel {
     var memberCount: Int {
         return members.count

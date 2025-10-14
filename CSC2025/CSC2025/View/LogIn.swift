@@ -10,6 +10,8 @@ struct LogIn: View {
     @StateObject private var viewModel = LogInViewModel()
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var languageManager: LanguageManager
+    @EnvironmentObject var groupManager: GroupManager
+    
 
     var body: some View {
         NavigationStack {
@@ -17,6 +19,7 @@ struct LogIn: View {
                 CustomTabView()
                     .environmentObject(userManager)
                     .environmentObject(LanguageManager())
+                    .environmentObject(groupManager)
                     .transition(.move(edge: .trailing))
             } else {
                 BackgroundView(imageName: "fondoMex") { geo in
@@ -148,4 +151,5 @@ struct LogIn: View {
     LogIn()
         .environmentObject(UserManager())
         .environmentObject(LanguageManager())
+        .environmentObject(GroupManager(userManager: UserManager()))
 }

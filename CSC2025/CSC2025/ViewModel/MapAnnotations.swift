@@ -6,7 +6,6 @@
 //
 
 import Foundation
-
 import SwiftUI
 import MapKit
 
@@ -31,6 +30,24 @@ class UserAnnotation: NSObject, MKAnnotation {
     }
 }
 
+class GroupAnnotation: NSObject, MKAnnotation {
+    var coordinate: CLLocationCoordinate2D
+    let group: GroupModel
+    
+    var title: String? {
+        return group.name
+    }
+    
+    var subtitle: String? {
+        return "\(group.members.count) miembros • \(group.language.displayName)"
+    }
+    
+    init(coordinate: CLLocationCoordinate2D, group: GroupModel) {
+        self.coordinate = coordinate
+        self.group = group
+    }
+}
+
 class EstadioAnnotation: NSObject, MKAnnotation {
     var coordinate: CLLocationCoordinate2D
     let estadio: Estadio
@@ -50,6 +67,51 @@ class EstadioAnnotation: NSObject, MKAnnotation {
 }
 
 // MARK: - Annotation Views
+class GroupAnnotationView: MKAnnotationView {
+    private var hostingController: UIHostingController<GroupProfilePicture>?
+    
+    init(annotation: MKAnnotation?, reuseIdentifier: String?, group: GroupModel) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        self.frame = CGRect(x: 0, y: 0, width: 60, height: 60)
+        self.backgroundColor = .clear
+        setupGroupView(group: group)
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+    }
+    
+    private func setupGroupView(group: GroupModel) {
+        let groupProfile = GroupProfilePicture(
+            members: group.members,
+            size: 50,
+            maxVisibleMembers: 4
+        )
+        
+        let hostingController = UIHostingController(rootView: groupProfile)
+        hostingController.view.backgroundColor = .clear
+        hostingController.view.frame = self.bounds
+        
+        
+        self.addSubview(hostingController.view)
+        self.hostingController = hostingController
+    }
+    
+    func updateGroup(_ group: GroupModel) {
+        hostingController?.willMove(toParent: nil)
+        hostingController?.view.removeFromSuperview()
+        hostingController = nil
+        setupGroupView(group: group)
+    }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        hostingController?.willMove(toParent: nil)
+        hostingController?.view.removeFromSuperview()
+        hostingController = nil
+    }
+}
+
 class EstadioAnnotationView: MKAnnotationView {
     
     init(annotation: MKAnnotation?, reuseIdentifier: String?, estadio: Estadio) {
@@ -110,7 +172,7 @@ class CurrentUserAnnotationView: MKAnnotationView {
         let auraProfile = CustomUserProfile(
             style: .auraProfile(
                 imageName: currentImageName,
-                auraColors: [.blue, .purple, .cyan],
+                auraColors: [.blue, .blue.opacity(0.8), .blue.opacity(0.6)],
                 size: 40
             )
         )
@@ -137,53 +199,5 @@ class CurrentUserAnnotationView: MKAnnotationView {
         hostingController?.view.removeFromSuperview()
         hostingController = nil
         setupAuraView()
-    }
-}
-
-class UserAnnotationView: MKAnnotationView {
-    private var hostingController: UIHostingController<CustomUserProfile>?
-    
-    init(annotation: MKAnnotation?, reuseIdentifier: String?, user: User) {
-        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        self.frame = CGRect(x: 0, y: 0, width: 50, height: 50)
-        self.backgroundColor = .clear
-        setupCircleAvatarView(user: user)
-    }
-    
-    required init?(coder aDecoder: NSCoder) {
-        super.init(coder: aDecoder)
-    }
-    
-    private func setupCircleAvatarView(user: User) {
-        let circleColor = user.hasDisability ? Color.orange : Color.green
-        
-        let circleAvatar = CustomUserProfile(
-            style: .circleAvatar(
-                imageName: user.profileIconName,
-                circleColor: circleColor,
-                size: 40
-            )
-        )
-        
-        let hostingController = UIHostingController(rootView: circleAvatar)
-        hostingController.view.backgroundColor = .clear
-        hostingController.view.frame = self.bounds
-        
-        self.addSubview(hostingController.view)
-        self.hostingController = hostingController
-    }
-    
-    func updateUser(_ user: User) {
-        hostingController?.willMove(toParent: nil)
-        hostingController?.view.removeFromSuperview()
-        hostingController = nil
-        setupCircleAvatarView(user: user)
-    }
-    
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        hostingController?.willMove(toParent: nil)
-        hostingController?.view.removeFromSuperview()
-        hostingController = nil
     }
 }

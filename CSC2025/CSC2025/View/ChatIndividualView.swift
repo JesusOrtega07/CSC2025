@@ -17,8 +17,21 @@ struct ChatIndividualView: View {
     var body: some View {
         BackgroundView(imageName: "fondoMex") { geo in
             VStack() {
-                headerView
-                    .padding(.trailing,30)
+                HStack {
+                    headerView
+                    CustomButton(action: {
+                        
+                    }, style: .smallImage(imageName: "llamada", width: geo.size.width * 0.05, height: geo.size.height * 0.05))
+                    .padding(.horizontal,10)
+                    .glassEffect()
+                    
+                    CustomButton(action: {
+                        viewModel.startVideoCall()
+                    }, style: .smallImage(imageName: "videollamada", width: geo.size.width * 0.05, height: geo.size.height * 0.05))
+                    .padding(.horizontal,10)
+                    .glassEffect()
+                    
+                }.padding(.trailing,10)
                 
                 Rectangle()
                     .overlay(
@@ -34,17 +47,23 @@ struct ChatIndividualView: View {
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarItems(leading: backButton)
+        .fullScreenCover(isPresented: $viewModel.showVideoCall) {
+                    VideoLlamada(groupName: viewModel.groupName)
+                        .onDisappear {
+                            viewModel.closeVideoCall() 
+                        }
+                }
     }
     
     private var headerView: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             GroupProfilePicture(
                 members: viewModel.memberImages,
-                size: 55
+                size: 50
             )
             .glassEffect()
             Text(viewModel.groupName)
-                .font(.custom(FontUtility.semiBold.name, size: 24))
+                .font(.custom(FontUtility.semiBold.name, size: 20))
                 .foregroundColor(.white)
                 .multilineTextAlignment(.center)
         }
@@ -73,29 +92,5 @@ struct ChatIndividualView: View {
 }
 
 #Preview {
-    let sampleUser = User(
-        name: "Ana",
-        profileIconName: "user4",
-        email: "ana@matchup.com",
-        password: "password123",
-        hasDisability: true,
-        nationality: .mexican,
-        disabilities: [.visual],
-        language: .spanish,
-        coordenadas: (14.8768616736667, -92.25861461636524)
-    )
-    
-    let sampleGroup = GroupModel(
-        name: "Huaceleros Tap",
-        creator: sampleUser,
-        creationDate: Date(),
-        members: [sampleUser, sampleUser, sampleUser],
-        description: "Grupo de ejemplo",
-        comments: [],
-        language: .spanish,
-        nationality: .mexican,
-        groupIconName: "groupIcon"
-    )
-    
-    ChatIndividualView(group: sampleGroup)
+
 }

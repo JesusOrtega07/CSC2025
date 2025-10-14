@@ -33,7 +33,6 @@ class MapViewModel: ObservableObject {
         )
     ]
     
-    // Nuevo inicializador que acepta modo inicial
     init(initialMode: MapMode = .both) {
         self.mapMode = initialMode
     }
@@ -48,7 +47,7 @@ class MapViewModel: ObservableObject {
 }
 
 enum MapMode {
-    case users
+    case groups
     case stadiums
     case both
 }
