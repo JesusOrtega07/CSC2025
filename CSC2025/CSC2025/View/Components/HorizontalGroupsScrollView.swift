@@ -58,7 +58,10 @@ struct HorizontalGroupsScrollView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: 8) {
                         ForEach(userGroups) { group in
-                            GroupCardViewH(group: group)
+                            NavigationLink(destination: ChatIndividualView(group: group)) {
+                                GroupCardViewH(group: group)
+                            }
+                            .buttonStyle(PlainButtonStyle())
                         }
                     }
                     .padding(.horizontal, 16)
@@ -93,31 +96,26 @@ struct GroupCardViewH: View {
     let group: GroupModel
     
     var body: some View {
-        Button(action: {
-        
-        }) {
-            HStack(spacing: 12) {
-                GroupProfilePicture(members: group.members, size: 50)
-                    .glassEffect(.regular.tint(.verdeMexicano.opacity(0.2)))
-                
-                Text(group.name)
-                    .font(.custom(FontUtility.medium.name, size: 16))
-                    .foregroundColor(.black)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                
-                Spacer()
-                
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.gray)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Color.white)
-            .cornerRadius(12)
+        HStack(spacing: 12) {
+            GroupProfilePicture(members: group.members, size: 50)
+                .glassEffect(.regular.tint(.verdeMexicano.opacity(0.2)))
+            
+            Text(group.name)
+                .font(.custom(FontUtility.medium.name, size: 16))
+                .foregroundColor(.black)
+                .multilineTextAlignment(.leading)
+                .lineLimit(2)
+            
+            Spacer()
+            
+            Image(systemName: "chevron.right")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(.gray)
         }
-        .buttonStyle(PlainButtonStyle())
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.white)
+        .cornerRadius(12)
     }
 }
 
