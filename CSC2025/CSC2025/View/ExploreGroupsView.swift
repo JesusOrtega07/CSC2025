@@ -110,14 +110,24 @@ struct GroupExploreCard: View {
                 Spacer()
             }
             
-            Text(group.description)
-                .font(.custom(FontUtility.regular.name, size: 14))
-                .foregroundColor(.black)
-                .lineLimit(3)
-                .multilineTextAlignment(.leading)
-            
             HStack {
                 Spacer()
+                Button(action: onJoin
+                //vistadescripciontotal del grupo
+                ) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "eye.fill")
+                            .font(.system(size: 14, weight: .medium))
+                        Text("Ver")
+                            .font(.custom(FontUtility.medium.name, size: 16))
+                    }
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(Color.moradoMexicano)
+                    .cornerRadius(20)
+                }
+                .buttonStyle(PlainButtonStyle())
                 Button(action: onJoin) {
                     HStack(spacing: 6) {
                         Image(systemName: "person.badge.plus")

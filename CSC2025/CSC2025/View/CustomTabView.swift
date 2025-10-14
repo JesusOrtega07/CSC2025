@@ -4,11 +4,6 @@
 //
 //  Created by Dan Figueroa on 07/10/25.
 //
-//
-//  CustomTabView.swift
-//  CSC2025
-//
-
 import SwiftUI
 
 struct CustomTabView: View {
