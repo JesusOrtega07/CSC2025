@@ -28,15 +28,15 @@ enum Nationality {
     case american
     case french
     case portuguese
-    case italian
+    case chino
 }
 
 enum Language {
     case spanish
     case english
     case french
-    case portuguese
-    case italian
+    case Português
+    case 中文
 }
 
 enum Disability {

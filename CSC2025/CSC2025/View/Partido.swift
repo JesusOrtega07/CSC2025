@@ -4,7 +4,6 @@
 //
 //  Created by Dan Figueroa on 11/10/25.
 //
-
 import SwiftUI
 
 struct Partido: View {
@@ -47,7 +46,7 @@ struct Partido: View {
                     HStack(spacing: geo.size.height * 0.05) {
                         CustomButton(action: {
                             print("Peso presionado para \(partido.nombreCompleto)")
-                        }, style: .imageWithText(imageName: "moneda", text: "Peso", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 24, width: 40, height: 40))
+                        }, style: .imageWithText(imageName: "peso", text: "Peso", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 24, width: 40, height: 40))
                         
                         CustomButton(action: {
                             print("Ruta presionado para \(partido.nombreCompleto)")

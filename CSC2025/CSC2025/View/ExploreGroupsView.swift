@@ -1,4 +1,3 @@
-//
 //  ExploreGroupsView.swift
 //  CSC2025
 //
@@ -11,7 +10,7 @@ struct ExploreGroupsView: View {
     @ObservedObject var groupManager: GroupManager
     @ObservedObject var userManager: UserManager
     @Environment(\.dismiss) private var dismiss
-    
+    @State private var selectedGroup: GroupModel?
     var availableGroups: [GroupModel] {
         guard let currentUser = userManager.currentUser else { return [] }
         return groupManager.groups.filter { group in
@@ -19,8 +18,9 @@ struct ExploreGroupsView: View {
         }
     }
     
-    var body: some View {GeometryReader { geo in
-        ZStack {
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
                 VStack {
                     if availableGroups.isEmpty {
                         VStack(spacing: 20) {
@@ -51,6 +51,9 @@ struct ExploreGroupsView: View {
                                         ForEach(availableGroups) { group in
                                             GroupExploreCard(
                                                 group: group,
+                                                onView: {
+                                                    selectedGroup = group
+                                                },
                                                 onJoin: {
                                                     if let currentUser = userManager.currentUser {
                                                         groupManager.joinGroup(group, user: currentUser)
@@ -67,28 +70,31 @@ struct ExploreGroupsView: View {
                             
                             CustomButton(action: {
                                 print("ola")
-                            }, style: .imageWithText(imageName: "balon", text: "Crear Club", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 20, width: 40, height: 40))
+                            }, style: .imageWithText(imageName: "mas", text: "Crear Club", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 20, width: 30, height: 40))
                             .padding(.horizontal)
                             .glassEffect()
                             .glassEffect(.regular.tint(.moradoMexicano).interactive())
                             .glassEffect(in: .rect(cornerRadius: 16.0))
-                            .position(x: geo.size.width * 0.72, y: geo.size.height * 0.96)
-                            
-                            
+                            .position(x: geo.size.width * 0.72, y: geo.size.height * 0.92)
                         }
-                        
                     }
-                }
+                }.padding(.top,50)
+                CustomButton(action: {
+                    dismiss()
+                }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.15, height: geo.size.height * 0.15))
+                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
                 
             }
         }
+        .sheet(item: $selectedGroup) { group in
+            DetalleClub(group: group) 
+        }
     }
-        
 }
-
 
 struct GroupExploreCard: View {
     let group: GroupModel
+    let onView: () -> Void
     let onJoin: () -> Void
     
     var body: some View {
@@ -134,9 +140,7 @@ struct GroupExploreCard: View {
             
             HStack {
                 Spacer()
-                Button(action: onJoin
-                //vistadescripciontotal del grupo
-                ) {
+                Button(action: onView) {
                     HStack(spacing: 6) {
                         Image(systemName: "eye.fill")
                             .font(.system(size: 14, weight: .medium))
@@ -150,6 +154,7 @@ struct GroupExploreCard: View {
                     .cornerRadius(20)
                 }
                 .buttonStyle(PlainButtonStyle())
+                
                 Button(action: onJoin) {
                     HStack(spacing: 6) {
                         Image(systemName: "person.badge.plus")

@@ -12,6 +12,7 @@ struct ClubesView: View {
     @EnvironmentObject var groupManager: GroupManager
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
+    @State private var showingExploreView = false
 
     init(userManager: UserManager, groupManager: GroupManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
@@ -34,7 +35,7 @@ struct ClubesView: View {
                     HorizontalGroupsScrollView(
                         userGroups: viewModel.userGroups,
                         onExploreGroups: {
-                            viewModel.exploreGroups()
+                            showingExploreView = true
                         },
                         layoutStyle: .horizontalScroll
                     )
@@ -48,7 +49,8 @@ struct ClubesView: View {
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
                                     onExploreGroups: {
-                                        viewModel.exploreGroups()
+                                        // Activar el fullScreenCover
+                                        showingExploreView = true
                                     },
                                     layoutStyle: .verticalScroll
                                 )
@@ -61,12 +63,12 @@ struct ClubesView: View {
                         .position(x: geo.size.width * 0.5, y: geo.size.height * 0.38)
                 }
             }
-            .sheet(isPresented: $viewModel.showingExplore) {
-                ExploreGroupsView(
-                    groupManager: viewModel.groupManager,
-                    userManager: viewModel.userManager
-                ).presentationDetents([.fraction(0.72)])
-            }
+        }
+        .fullScreenCover(isPresented: $showingExploreView) {
+            ExploreGroupsView(
+                groupManager: groupManager,
+                userManager: userManager
+            )
         }
     }
 }

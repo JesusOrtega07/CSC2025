@@ -29,7 +29,7 @@ struct VideoLlamada: View {
                                     .padding(.top,30)
                                 CustomButton(action: {
                                     
-                                }, style: .smallImage(imageName: "balon", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
+                                }, style: .smallImage(imageName: "altavoz", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
                             }
                             
                             HStack(spacing:geo.size.height * 0.04){
@@ -51,7 +51,7 @@ struct VideoLlamada: View {
                                 
                                 CustomButton(action: {
                                     
-                                }, style: .smallImage(imageName: "balon", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
+                                }, style: .smallImage(imageName: "colgar", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
                             }.padding(.horizontal)
                             .glassEffect(in: .rect(cornerRadius: 50.0))
                             .glassEffect(.regular.tint(.moradoMexicano).interactive())

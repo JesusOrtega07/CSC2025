@@ -73,7 +73,7 @@ class UserManager: ObservableObject {
             hasDisability: false,
             nationality: .portuguese,
             disabilities: [],
-            language: .portuguese
+            language: .Português
         ),
         User(
             name: "Marco",
@@ -81,9 +81,9 @@ class UserManager: ObservableObject {
             email: "marco@matchup.com",
             password: "password123",
             hasDisability: true,
-            nationality: .italian,
+            nationality: .chino,
             disabilities: [.visual, .movility],
-            language: .italian
+            language: .中文
         ),
         User(
             name: "Elena",
@@ -111,9 +111,9 @@ class UserManager: ObservableObject {
             email: "isabella@matchup.com",
             password: "password123",
             hasDisability: false,
-            nationality: .italian,
+            nationality: .chino,
             disabilities: [],
-            language: .italian
+            language: .中文
         ),
         User(
             name: "Pierre",
@@ -153,7 +153,7 @@ class UserManager: ObservableObject {
             hasDisability: false,
             nationality: .portuguese,
             disabilities: [],
-            language: .portuguese
+            language: .Português
         ),
         User(
             name: "Claire",
