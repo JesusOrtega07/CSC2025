@@ -1,15 +1,8 @@
-//
-//  ClubesView.swift
-//  CSC2025
-//
-//  Created by Dan Figueroa on 13/10/25.
-
-
 import SwiftUI
 
 struct ClubesView: View {
     @StateObject private var viewModel: ClubesViewModel
-    
+    @State private var selectedGroup: GroupModel?
 
     init(userManager: UserManager, groupManager: GroupManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
@@ -20,7 +13,7 @@ struct ClubesView: View {
     
     var body: some View {
         BackgroundView(imageName: "fondoMex") { geo in
-            VStack {
+            VStack(spacing: 0) {
                 Text("Conectate con los tuyos")
                     .font(.custom(FontUtility.semiBold.name, size: 30))
                     .foregroundColor(.white)
@@ -28,28 +21,41 @@ struct ClubesView: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, 20)
                 
-               
                 HorizontalGroupsScrollView(
                     userGroups: viewModel.userGroups,
                     onExploreGroups: {
                         viewModel.exploreGroups()
-                    }
+                    },
+                    layoutStyle: .horizontalScroll
                 )
-                .padding(.bottom, 100)
+                .padding(.bottom, 20)
                 
                 Rectangle()
                     .overlay(
-                        SearchBarComponent()
-                            .padding(.bottom, geo.size.height * 0.65)
+                        VStack(spacing: 40) {
+                            SearchBarComponent()
+                                .padding(.top, 30)
+                            HorizontalGroupsScrollView(
+                                userGroups: viewModel.userGroups,
+                                onExploreGroups: {
+                                    viewModel.exploreGroups()
+                                },
+                                layoutStyle: .verticalScroll
+                            )
+                            Spacer()
+                        }
                     )
                     .foregroundColor(.white)
                     .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
                     .cornerRadius(geo.size.width * 0.09)
-                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.25)
+                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.38)
             }
         }
         .sheet(isPresented: $viewModel.showingExplore) {
-            Text("ola")
+            ExploreGroupsView(
+                groupManager: viewModel.groupManager,
+                userManager: viewModel.userManager
+            ).presentationDetents([.fraction(0.72)])
         }
     }
 }

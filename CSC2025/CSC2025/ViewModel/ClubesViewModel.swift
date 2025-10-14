@@ -14,8 +14,8 @@ class ClubesViewModel: ObservableObject {
     @Published var showingExplore = false
     @Published var isLoading = false
     
-    private let userManager: UserManager
-    private let groupManager: GroupManager
+    public let userManager: UserManager
+    public let groupManager: GroupManager
     
     init(userManager: UserManager, groupManager: GroupManager) {
         self.userManager = userManager
