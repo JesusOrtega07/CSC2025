@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ExplorarView: View {
     @EnvironmentObject var groupManager: GroupManager
-    
+    @Environment(\.dismiss) var dismiss
     var iniciarEnDestinoMapa: Bool = false
     var modoMapaInicial: MapMode = .both
     @State private var contenidoActual: RectanguloContenido
@@ -27,6 +27,11 @@ struct ExplorarView: View {
                     .padding(.bottom, geo.size.height * 0.30)
                 
                 RectangleMap(geo: geo, contenido: $contenidoActual)
+                
+                CustomButton(action: {
+                    dismiss()
+                }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.15, height: geo.size.height * 0.15))
+                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }
     }

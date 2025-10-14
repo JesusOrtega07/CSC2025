@@ -13,10 +13,10 @@ struct ViewPrincipal: View {
     @EnvironmentObject var viewModel: ViewPrincipalViewModel
     @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
-    @StateObject private var locationManager = LocationManager()
+    @StateObject public var locationManager = LocationManager()
     
-    @State private var currentGroups: [GroupModel] = []
-    @State private var isUpdatingGroups = false
+    @State public var currentGroups: [GroupModel] = []
+    @State public var isUpdatingGroups = false
     
     var body: some View {
         GeometryReader { geo in
@@ -207,60 +207,7 @@ struct ViewPrincipal: View {
             }
         }
     }
-    
-    private func updateGroupsWithAnimation() {
-        withAnimation(.easeInOut(duration: 0.3)) {
-            isUpdatingGroups = true
-            currentGroups = getFilteredGroups()
-        }
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            isUpdatingGroups = false
-        }
-    }
-    
-    private func getFilteredGroups() -> [GroupModel] {
-        switch viewModel.selectedFilter {
-        case "Cerca de ti":
-            if let userLocation = locationManager.userLocation {
-                return groupManager.getGroupsSortedByDistance(
-                    from: (userLocation.latitude, userLocation.longitude)
-                ).prefix(4).map { $0 }
-            } else {
-                return Array(groupManager.groups.prefix(4))
-            }
-        case "Amigos":
-            if let currentUser = userManager.currentUser {
-                return groupManager.getGroupsForUser(currentUser)
-            } else {
-                return []
-            }
-        case "Todos":
-            return groupManager.groups
-        default:
-            return groupManager.groups
-        }
-    }
 }
-
-struct FilterButton: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-    
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.custom(FontUtility.medium.name, size: 12))
-                .foregroundColor(isSelected ? .white : .black)
-                .frame(width: 100, height: 28)
-                .background(isSelected ? Color.moradoMexicano : Color.moradoMexicano.opacity(0.15))
-                .cornerRadius(8)
-        }
-        .buttonStyle(PlainButtonStyle())
-    }
-}
-
 #Preview {
     ViewPrincipal()
         .environmentObject(UserManager())

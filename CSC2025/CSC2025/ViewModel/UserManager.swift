@@ -16,7 +16,7 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana García",
+            name: "Ana",
             profileIconName: "user1",
             email: "ana@matchup.com",
             password: "password123",
@@ -26,7 +26,7 @@ class UserManager: ObservableObject {
             language: .spanish
         ),
         User(
-            name: "Carlos López",
+            name: "Carlos",
             profileIconName: "user2",
             email: "carlos@matchup.com",
             password: "password123",
@@ -36,7 +36,7 @@ class UserManager: ObservableObject {
             language: .spanish
         ),
         User(
-            name: "María Hernández",
+            name: "María",
             profileIconName: "user3",
             email: "maria@matchup.com",
             password: "password123",
@@ -46,7 +46,7 @@ class UserManager: ObservableObject {
             language: .spanish
         ),
         User(
-            name: "John Smith",
+            name: "John",
             profileIconName: "user4",
             email: "john@matchup.com",
             password: "password123",
@@ -56,7 +56,7 @@ class UserManager: ObservableObject {
             language: .english
         ),
         User(
-            name: "Sophie Martin",
+            name: "Sophie",
             profileIconName: "user5",
             email: "sophie@matchup.com",
             password: "password123",
@@ -66,7 +66,7 @@ class UserManager: ObservableObject {
             language: .french
         ),
         User(
-            name: "Luisa Silva",
+            name: "Luisa",
             profileIconName: "user6",
             email: "luisa@matchup.com",
             password: "password123",
@@ -76,7 +76,7 @@ class UserManager: ObservableObject {
             language: .portuguese
         ),
         User(
-            name: "Marco Russo",
+            name: "Marco",
             profileIconName: "user7",
             email: "marco@matchup.com",
             password: "password123",
@@ -86,7 +86,7 @@ class UserManager: ObservableObject {
             language: .italian
         ),
         User(
-            name: "Elena Torres",
+            name: "Elena",
             profileIconName: "user8",
             email: "elena@matchup.com",
             password: "password123",
@@ -96,7 +96,7 @@ class UserManager: ObservableObject {
             language: .spanish
         ),
         User(
-            name: "David Chen",
+            name: "David",
             profileIconName: "user9",
             email: "david@matchup.com",
             password: "password123",
@@ -106,7 +106,7 @@ class UserManager: ObservableObject {
             language: .english
         ),
         User(
-            name: "Isabella Rossi",
+            name: "Isabella",
             profileIconName: "user10",
             email: "isabella@matchup.com",
             password: "password123",
@@ -116,7 +116,7 @@ class UserManager: ObservableObject {
             language: .italian
         ),
         User(
-            name: "Pierre Dubois",
+            name: "Pierre",
             profileIconName: "user11",
             email: "pierre@matchup.com",
             password: "password123",
@@ -126,7 +126,7 @@ class UserManager: ObservableObject {
             language: .french
         ),
         User(
-            name: "Miguel Ángel",
+            name: "Miguel",
             profileIconName: "user12",
             email: "miguel@matchup.com",
             password: "password123",
@@ -136,7 +136,7 @@ class UserManager: ObservableObject {
             language: .spanish
         ),
         User(
-            name: "Sara Johnson",
+            name: "Sara",
             profileIconName: "user13",
             email: "sara@matchup.com",
             password: "password123",
@@ -146,7 +146,7 @@ class UserManager: ObservableObject {
             language: .english
         ),
         User(
-            name: "Antonio Costa",
+            name: "Antonio",
             profileIconName: "user14",
             email: "antonio@matchup.com",
             password: "password123",
@@ -156,7 +156,7 @@ class UserManager: ObservableObject {
             language: .portuguese
         ),
         User(
-            name: "Claire Moreau",
+            name: "Claire",
             profileIconName: "user15",
             email: "claire@matchup.com",
             password: "password123",
