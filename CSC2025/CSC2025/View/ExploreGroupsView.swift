@@ -19,51 +19,73 @@ struct ExploreGroupsView: View {
         }
     }
     
-    var body: some View {
-            VStack {
-                if availableGroups.isEmpty {
-                    VStack(spacing: 20) {
-                        Image(systemName: "person.3")
-                            .font(.system(size: 60))
-                            .foregroundColor(.gray)
-                        
-                        Text("No hay grupos disponibles")
-                            .font(.headline)
-                            .foregroundColor(.gray)
-                        
-                        Text("Todos los grupos están llenos o ya eres miembro")
-                            .font(.subheadline)
-                            .foregroundColor(.gray)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding()
-                } else {
-                    Text("Descubre nuevos grupos")
-                        .font(.custom(FontUtility.bold.name, size: 25))
-                        .padding(.trailing,20)
-                        .padding(.top,20)
-                    ScrollView(.vertical, showsIndicators: false) {
-                        LazyVStack(spacing: 16) {
-                            ForEach(availableGroups) { group in
-                                GroupExploreCard(
-                                    group: group,
-                                    onJoin: {
-                                        if let currentUser = userManager.currentUser {
-                                            groupManager.joinGroup(group, user: currentUser)
-                                            dismiss()
+    var body: some View {GeometryReader { geo in
+        ZStack {
+                VStack {
+                    if availableGroups.isEmpty {
+                        VStack(spacing: 20) {
+                            Image(systemName: "person.3")
+                                .font(.system(size: 60))
+                                .foregroundColor(.gray)
+                            
+                            Text("No hay grupos disponibles")
+                                .font(.headline)
+                                .foregroundColor(.gray)
+                            
+                            Text("Todos los grupos están llenos o ya eres miembro")
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding()
+                    } else {
+                        ZStack {
+                            VStack {
+                                Text("Descubre nuevos grupos")
+                                    .font(.custom(FontUtility.bold.name, size: 25))
+                                    .padding(.trailing,20)
+                                    .padding(.top,20)
+                                
+                                ScrollView(.vertical, showsIndicators: false) {
+                                    LazyVStack(spacing: 16) {
+                                        ForEach(availableGroups) { group in
+                                            GroupExploreCard(
+                                                group: group,
+                                                onJoin: {
+                                                    if let currentUser = userManager.currentUser {
+                                                        groupManager.joinGroup(group, user: currentUser)
+                                                        dismiss()
+                                                    }
+                                                }
+                                            )
                                         }
                                     }
-                                )
+                                    .padding(.horizontal, 16)
+                                    .padding(.vertical, 8)
+                                }
                             }
+                            
+                            CustomButton(action: {
+                                print("ola")
+                            }, style: .imageWithText(imageName: "balon", text: "Crear Club", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 20, width: 40, height: 40))
+                            .padding(.horizontal)
+                            .glassEffect()
+                            .glassEffect(.regular.tint(.moradoMexicano).interactive())
+                            .glassEffect(in: .rect(cornerRadius: 16.0))
+                            .position(x: geo.size.width * 0.72, y: geo.size.height * 0.96)
+                            
+                            
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
+                        
                     }
                 }
+                
             }
-
         }
+    }
+        
 }
+
 
 struct GroupExploreCard: View {
     let group: GroupModel
