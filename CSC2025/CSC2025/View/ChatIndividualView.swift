@@ -92,29 +92,5 @@ struct ChatIndividualView: View {
 }
 
 #Preview {
-    let sampleUser = User(
-        name: "Ana",
-        profileIconName: "user4",
-        email: "ana@matchup.com",
-        password: "password123",
-        hasDisability: true,
-        nationality: .mexican,
-        disabilities: [.visual],
-        language: .spanish,
-        coordenadas: (14.8768616736667, -92.25861461636524)
-    )
-    
-    let sampleGroup = GroupModel(
-        name: "Huaceleros Tap",
-        creator: sampleUser,
-        creationDate: Date(),
-        members: [sampleUser, sampleUser, sampleUser],
-        description: "Grupo de ejemplo",
-        comments: [],
-        language: .spanish,
-        nationality: .mexican,
-        groupIconName: "groupIcon"
-    )
-    
-    ChatIndividualView(group: sampleGroup)
+
 }

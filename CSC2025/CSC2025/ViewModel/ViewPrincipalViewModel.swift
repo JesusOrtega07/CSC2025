@@ -52,7 +52,7 @@ class ViewPrincipalViewModel: ObservableObject {
 
     func exploreButtonTapped() {
         print("Explorar presionado - Modo: Usuarios")
-        mapaModoInicial = .users
+        mapaModoInicial = .groups
         selectedTab = .explorar
     }
 

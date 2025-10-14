@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct User:Identifiable {
+struct User: Identifiable {
     var id = UUID()
     var name: String
     var profileIconName: String
@@ -17,10 +17,9 @@ struct User:Identifiable {
     var nationality: Nationality
     var disabilities: [Disability]
     var language: Language
-    var coordenadas: (lat: Double, lon: Double)
 }
 
-enum Nationality{
+enum Nationality {
     case mexican
     case american
     case french
@@ -28,7 +27,7 @@ enum Nationality{
     case italian
 }
 
-enum Language{
+enum Language {
     case spanish
     case english
     case french
@@ -36,7 +35,7 @@ enum Language{
     case italian
 }
 
-enum Disability{
+enum Disability {
     case visual
     case hearing
     case voice

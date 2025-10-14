@@ -13,7 +13,7 @@ struct IntegratedMapView: UIViewRepresentable {
     var showUserLocation: Bool = true
     @Binding var hasCenteredInitially: Bool
     var estadios: [Estadio] = []
-    var users: [User] = []
+    var groups: [GroupModel] = []
     var currentUserImageName: String = "user1"
     var mapMode: MapMode = .both
     
@@ -60,8 +60,7 @@ struct IntegratedMapView: UIViewRepresentable {
                     hasDisability: false,
                     nationality: .mexican,
                     disabilities: [],
-                    language: .spanish,
-                    coordenadas: (coordinate.latitude, coordinate.longitude)
+                    language: .spanish
                 ),
                 isCurrentUser: true
             )
@@ -69,19 +68,18 @@ struct IntegratedMapView: UIViewRepresentable {
         }
         
         switch mapMode {
-        case .users, .both:
-            for user in users {
-                let userCoordinate = CLLocationCoordinate2D(
-                    latitude: user.coordenadas.lat,
-                    longitude: user.coordenadas.lon
+        case .groups, .both:
+            for group in groups {
+                let groupCoordinate = CLLocationCoordinate2D(
+                    latitude: group.coordenadas.lat,
+                    longitude: group.coordenadas.lon
                 )
                 
-                let userAnnotation = UserAnnotation(
-                    coordinate: userCoordinate,
-                    user: user,
-                    isCurrentUser: false
+                let groupAnnotation = GroupAnnotation(
+                    coordinate: groupCoordinate,
+                    group: group
                 )
-                mapView.addAnnotation(userAnnotation)
+                mapView.addAnnotation(groupAnnotation)
             }
         default:
             break
@@ -104,8 +102,8 @@ struct IntegratedMapView: UIViewRepresentable {
     private func centerMap(on mapView: MKMapView, coordinate: CLLocationCoordinate2D) {
         var coordinates = [coordinate]
         
-        if mapMode == .users || mapMode == .both {
-            coordinates.append(contentsOf: users.map {
+        if mapMode == .groups || mapMode == .both {
+            coordinates.append(contentsOf: groups.map {
                 CLLocationCoordinate2D(latitude: $0.coordenadas.lat, longitude: $0.coordenadas.lon)
             })
         }
@@ -175,21 +173,21 @@ struct IntegratedMapView: UIViewRepresentable {
                 }
                 return annotationView
             }
-            else if let userAnnotation = annotation as? UserAnnotation {
-                let identifier = "UserAnnotation"
+            else if let groupAnnotation = annotation as? GroupAnnotation {
+                let identifier = "GroupAnnotation"
                 var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: identifier)
                 
                 if annotationView == nil {
-                    annotationView = UserAnnotationView(
+                    annotationView = GroupAnnotationView(
                         annotation: annotation,
                         reuseIdentifier: identifier,
-                        user: userAnnotation.user
+                        group: groupAnnotation.group
                     )
                     annotationView?.canShowCallout = true
                 } else {
                     annotationView?.annotation = annotation
-                    if let userView = annotationView as? UserAnnotationView {
-                        userView.updateUser(userAnnotation.user)
+                    if let groupView = annotationView as? GroupAnnotationView {
+                        groupView.updateGroup(groupAnnotation.group)
                     }
                 }
                 return annotationView
@@ -215,8 +213,9 @@ struct IntegratedMapView: UIViewRepresentable {
         }
         
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
-            if let userAnnotation = view.annotation as? UserAnnotation {
-                print("Usuario seleccionado: \(userAnnotation.user.name)")
+            if let groupAnnotation = view.annotation as? GroupAnnotation {
+                print("Grupo seleccionado: \(groupAnnotation.group.name)")
+                print("Miembros: \(groupAnnotation.group.members.count)")
             } else if let estadioAnnotation = view.annotation as? EstadioAnnotation {
                 print("Estadio seleccionado: \(estadioAnnotation.estadio.nombre)")
             }

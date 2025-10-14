@@ -9,6 +9,7 @@ import MapKit
 
 struct MapView: View {
     @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var groupManager: GroupManager
     @StateObject private var locationManager = LocationManager()
     @StateObject private var viewModel: MapViewModel
     
@@ -23,21 +24,20 @@ struct MapView: View {
                 showUserLocation: locationManager.userLocation != nil,
                 hasCenteredInitially: $viewModel.hasCenteredInitially,
                 estadios: viewModel.estadios,
-                users: userManager.defaultUsers,
+                groups: groupManager.groups,
                 currentUserImageName: userManager.currentUser?.profileIconName ?? "user1",
                 mapMode: viewModel.mapMode
             ).edgesIgnoringSafeArea(.all)
             
             VStack {
-                // Selector de modo del mapa
                 HStack {
                     Spacer()
                     VStack(spacing: 10) {
                         MapModeButton(
-                            title: "Usuarios",
-                            systemImage: "person.2.fill",
-                            isSelected: viewModel.mapMode == .users,
-                            action: { viewModel.changeMapMode(.users) }
+                            title: "Grupos",
+                            systemImage: "person.3.fill",
+                            isSelected: viewModel.mapMode == .groups,
+                            action: { viewModel.changeMapMode(.groups) }
                         )
                         
                         MapModeButton(
@@ -94,4 +94,5 @@ extension CLLocationCoordinate2D: @retroactive Equatable {
 #Preview {
     MapView()
         .environmentObject(UserManager())
+        .environmentObject(GroupManager(userManager: UserManager()))
 }

@@ -1,12 +1,15 @@
 //
-//  ChatView.swift
+//  ClubesView.swift
 //  CSC2025
 //
 //  Created by Dan Figueroa on 13/10/25.
 //
 
 import SwiftUI
+
 struct ClubesView: View {
+    @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var groupManager: GroupManager
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
 
@@ -78,4 +81,6 @@ struct ClubesView: View {
         userManager: userManager,
         groupManager: groupManager
     )
+    .environmentObject(userManager)
+    .environmentObject(groupManager)
 }

@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ExplorarView: View {
+    @EnvironmentObject var groupManager: GroupManager
+    
     var iniciarEnDestinoMapa: Bool = false
     var modoMapaInicial: MapMode = .both
     @State private var contenidoActual: RectanguloContenido
@@ -21,7 +23,7 @@ struct ExplorarView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                MapView(initialMode: modoMapaInicial) // Pasar el modo inicial
+                MapView(initialMode: modoMapaInicial)
                     .padding(.bottom, geo.size.height * 0.30)
                 
                 RectangleMap(geo: geo, contenido: $contenidoActual)
@@ -32,4 +34,5 @@ struct ExplorarView: View {
 
 #Preview {
     ExplorarView()
+        .environmentObject(GroupManager(userManager: UserManager()))
 }
