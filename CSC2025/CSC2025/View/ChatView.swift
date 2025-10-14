@@ -95,7 +95,7 @@ struct ChatView: View {
 
                 CustomButton(action: {
                     dismiss()
-                }, style: .image(imageName: "balon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
+                }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.1, height: geo.size.height * 0.1))
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }
