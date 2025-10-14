@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppIntents
 
 @main
 struct CSC2025App: App {
@@ -17,6 +18,7 @@ struct CSC2025App: App {
         let userManager = UserManager()
         _userManager = StateObject(wrappedValue: userManager)
         _groupManager = StateObject(wrappedValue: GroupManager(userManager: userManager))
+        MiAppShortcut.updateAppShortcutParameters()
     }
     
     var body: some Scene {

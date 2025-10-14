@@ -8,6 +8,7 @@ import SwiftUI
 internal import _LocationEssentials
 
 struct ViewPrincipal: View {
+    @State private var mostrarCamara = false
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
     @EnvironmentObject var viewModel: ViewPrincipalViewModel
@@ -206,6 +207,12 @@ struct ViewPrincipal: View {
                 Partido(partido: partido)
             }
         }
+        .fullScreenCover(isPresented: $mostrarCamara) {
+                CaptureView()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AbrirCamara"))) { _ in
+                    mostrarCamara = true
+                }
     }
     
     private func updateGroupsWithAnimation() {
