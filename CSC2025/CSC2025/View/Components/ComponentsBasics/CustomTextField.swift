@@ -68,7 +68,7 @@ struct CustomTextField: View {
                                         .onAppear {
                                             updateTextHeight(geometry.size.height)
                                         }
-                                        .onChange(of: text) { _ in
+                                        .onChange(of: text) { oldValue, newValue in
                                             updateTextHeight(geometry.size.height)
                                         }
                                 }

@@ -7,7 +7,8 @@
 import Foundation
 import SwiftUI
 
-struct GroupModel: Identifiable {
+struct GroupModel: Identifiable,Equatable {
+    
     var id = UUID()
     var name: String
     var creator: User
@@ -19,13 +20,20 @@ struct GroupModel: Identifiable {
     var nationality: Nationality
     var groupIconName: String
     var coordenadas: (lat: Double, lon: Double)
+    
+    static func == (lhs: GroupModel, rhs: GroupModel) -> Bool {
+            return lhs.id == rhs.id
+        }
 }
 
-struct Comment: Identifiable {
+struct Comment: Identifiable ,Equatable{
     var id = UUID()
     var user: User
     var text: String
     var timestamp: Date
+    static func == (lhs: Comment, rhs: Comment) -> Bool {
+            return lhs.id == rhs.id
+        }
 }
 
 extension Nationality {

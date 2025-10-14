@@ -5,12 +5,18 @@
 //  Created by Dan Figueroa on 06/10/25.
 //
 import SwiftUI
+internal import _LocationEssentials
 
 struct ViewPrincipal: View {
     @EnvironmentObject var userManager: UserManager
+    @EnvironmentObject var groupManager: GroupManager
     @EnvironmentObject var viewModel: ViewPrincipalViewModel
     @StateObject private var partidosViewModel = PartidosViewModel()
     @EnvironmentObject var languageManager: LanguageManager
+    @StateObject private var locationManager = LocationManager()
+    
+    @State private var currentGroups: [GroupModel] = []
+    @State private var isUpdatingGroups = false
     
     var body: some View {
         GeometryReader { geo in
@@ -47,25 +53,16 @@ struct ViewPrincipal: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
                     
-                        HStack(spacing: 2) {
+                        HStack(spacing: 30) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
-                                CustomButton(
+                                FilterButton(
+                                    title: title,
+                                    isSelected: viewModel.selectedFilter == title,
                                     action: {
                                         viewModel.selectFilter(title)
-                                    },
-                                    style: .standard(
-                                        fontColor: viewModel.selectedFilter == title ? .white : .black,
-                                        backgroundColor: viewModel.selectedFilter == title
-                                            ? .moradoMexicano
-                                            : .moradoMexicano.opacity(0.15),
-                                        buttonName: title,
-                                        fontName: FontUtility.medium.name,
-                                        fontSize: 12,
-                                        width: 100,
-                                        height: 28
-                                    )
+                                        updateGroupsWithAnimation()
+                                    }
                                 )
-                                .animation(.easeInOut(duration: 0.3), value: viewModel.selectedFilter)
                             }
                         }
                         .padding(.top, 5)
@@ -83,6 +80,16 @@ struct ViewPrincipal: View {
                                     size: geo.size.width * 0.45
                                 )
                             )
+                            
+                            if let userLocation = locationManager.userLocation, !isUpdatingGroups {
+                                GroupsOverlayView(
+                                    groups: currentGroups,
+                                    userLocation: (userLocation.latitude, userLocation.longitude),
+                                    groupManager: groupManager,
+                                    auraSize: geo.size.width * 0.45,
+                                    filterChanged: viewModel.filterChanged
+                                )
+                            }
                             
                             VStack {
                                 Spacer()
@@ -179,6 +186,18 @@ struct ViewPrincipal: View {
                 }.padding(.trailing, geo.size.height * 0.02)
             }
         }
+        .onAppear {
+            locationManager.requestLocationPermission()
+            currentGroups = getFilteredGroups()
+        }
+        .onChange(of: viewModel.selectedFilter) { oldValue, newValue in
+            updateGroupsWithAnimation()
+        }
+        .onChange(of: locationManager.userLocation) { oldValue, newValue in
+            if newValue != nil {
+                updateGroupsWithAnimation()
+            }
+        }
         .fullScreenCover(isPresented: $viewModel.showChatView) {
             ChatView()
         }
@@ -188,11 +207,64 @@ struct ViewPrincipal: View {
             }
         }
     }
+    
+    private func updateGroupsWithAnimation() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            isUpdatingGroups = true
+            currentGroups = getFilteredGroups()
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            isUpdatingGroups = false
+        }
+    }
+    
+    private func getFilteredGroups() -> [GroupModel] {
+        switch viewModel.selectedFilter {
+        case "Cerca de ti":
+            if let userLocation = locationManager.userLocation {
+                return groupManager.getGroupsSortedByDistance(
+                    from: (userLocation.latitude, userLocation.longitude)
+                ).prefix(4).map { $0 }
+            } else {
+                return Array(groupManager.groups.prefix(4))
+            }
+        case "Amigos":
+            if let currentUser = userManager.currentUser {
+                return groupManager.getGroupsForUser(currentUser)
+            } else {
+                return []
+            }
+        case "Todos":
+            return groupManager.groups
+        default:
+            return groupManager.groups
+        }
+    }
+}
+
+struct FilterButton: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.custom(FontUtility.medium.name, size: 12))
+                .foregroundColor(isSelected ? .white : .black)
+                .frame(width: 100, height: 28)
+                .background(isSelected ? Color.moradoMexicano : Color.moradoMexicano.opacity(0.15))
+                .cornerRadius(8)
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
 }
 
 #Preview {
     ViewPrincipal()
         .environmentObject(UserManager())
+        .environmentObject(GroupManager(userManager: UserManager()))
         .environmentObject(ViewPrincipalViewModel())
         .environmentObject(LanguageManager())
 }

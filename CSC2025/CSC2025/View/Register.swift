@@ -149,7 +149,7 @@ struct Register: View {
                                     Toggle("", isOn: $viewModel.hasDisability)
                                         .labelsHidden()
                                         .tint(.verdeMexicano)
-                                        .onChange(of: viewModel.hasDisability) { newValue in
+                                        .onChange(of: viewModel.hasDisability) { oldValue, newValue in
                                             if newValue {
                                                 viewModel.showConfiguration = true
                                             }

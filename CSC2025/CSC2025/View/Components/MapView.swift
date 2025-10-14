@@ -62,7 +62,7 @@ struct MapView: View {
                 HStack {
                     Spacer()
                     LocationButton {
-                        if let userLocation = locationManager.userLocation {
+                        if locationManager.userLocation != nil {
                             viewModel.resetCentering()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                                 viewModel.resetCentering()
@@ -77,7 +77,7 @@ struct MapView: View {
         .onAppear {
             locationManager.requestLocationPermission()
         }
-        .onChange(of: locationManager.userLocation) { newLocation in
+        .onChange(of: locationManager.userLocation) { oldLocation, newLocation in
             if newLocation != nil && !viewModel.hasCenteredInitially {
                 viewModel.resetCentering()
             }

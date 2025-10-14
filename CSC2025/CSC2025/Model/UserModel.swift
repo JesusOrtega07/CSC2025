@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct User: Identifiable {
+struct User: Identifiable,Equatable {
     var id = UUID()
     var name: String
     var profileIconName: String
@@ -17,6 +17,10 @@ struct User: Identifiable {
     var nationality: Nationality
     var disabilities: [Disability]
     var language: Language
+    
+    static func == (lhs: User, rhs: User) -> Bool {
+            return lhs.id == rhs.id
+        }
 }
 
 enum Nationality {
