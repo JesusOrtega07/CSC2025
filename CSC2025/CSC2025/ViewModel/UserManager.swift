@@ -16,8 +16,8 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana García",
-            profileIconName: "user1",
+            name: "Ana",
+            profileIconName: "user4",
             email: "ana@matchup.com",
             password: "password123",
             hasDisability: true,
@@ -27,8 +27,8 @@ class UserManager: ObservableObject {
             coordenadas: (14.8768616736667, -92.25861461636524)
         ),
         User(
-            name: "Carlos López",
-            profileIconName: "user3",
+            name: "Carlos",
+            profileIconName: "user2",
             email: "carlos@matchup.com",
             password: "password123",
             hasDisability: false,
@@ -38,7 +38,7 @@ class UserManager: ObservableObject {
             coordenadas: (14.878, -92.260)
         ),
         User(
-            name: "María Rodríguez",
+            name: "María",
             profileIconName: "user4",
             email: "maria@matchup.com",
             password: "password123",
@@ -49,7 +49,7 @@ class UserManager: ObservableObject {
             coordenadas: (14.880, -92.255)
         ),
         User(
-            name: "John Smith",
+            name: "John",
             profileIconName: "user2",
             email: "john@matchup.com",
             password: "password123",
@@ -60,7 +60,7 @@ class UserManager: ObservableObject {
             coordenadas: (14.890, -92.270)
         ),
         User(
-            name: "Sophie Martin",
+            name: "Sophie",
             profileIconName: "user5",
             email: "sophie@matchup.com",
             password: "password123",

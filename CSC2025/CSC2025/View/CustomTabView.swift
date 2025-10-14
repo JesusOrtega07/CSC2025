@@ -16,6 +16,9 @@ struct CustomTabView: View {
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var userManager: UserManager
+    private var groupManager: GroupManager {
+        GroupManager(userManager: userManager)
+    }
     
     var body: some View {
         GeometryReader { geo in
@@ -31,8 +34,11 @@ struct CustomTabView: View {
                         ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
                             .environmentObject(userManager)
                     case .grupos:
-                        ExplorarView(modoMapaInicial: .both)
-                            .environmentObject(userManager)
+                        ClubesView(
+                            userManager: userManager,
+                            groupManager: groupManager
+                        )
+                        .environmentObject(userManager)
                     case .partidos:
                         PartidosView()
                             .environmentObject(userManager)
