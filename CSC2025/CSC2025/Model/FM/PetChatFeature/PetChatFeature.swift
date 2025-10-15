@@ -12,7 +12,7 @@ import SwiftUI
 
 @MainActor
 final class PetChatFeature: ObservableObject {
-    let pet: HostPetEnum = .zayu
+    let pet: HostPetEnum = CurrentHostService.shared.getCurrentPet()
     @Published private(set) var messages: [PetChatMessage] = []
     private var session: LanguageModelSession
     private var isInitialized = false
@@ -71,7 +71,7 @@ final class PetChatFeature: ObservableObject {
             content: HostPetEnum.zayu.welcomeMessage,
             timestamp: Date()
         )
-        messages.append(welcomeMessage)
+//        messages.append(welcomeMessage)
     }
     
     func clearConversation() {

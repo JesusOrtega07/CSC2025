@@ -12,7 +12,8 @@ class CurrentHostService {
     static let shared = CurrentHostService()
 
     private(set) var currentHost: HostEnum = .mexicoCity
-    private(set) var currentPet: HostPetEnum = .zayu
+    private(set) var currentPet: HostPetEnum = .clutch
+    private(set) var currentPetMainColor: Color = HostPetEnum.zayu.mainColor
     
     private init() {}
     
@@ -30,9 +31,18 @@ class CurrentHostService {
         return currentPet.rawValue
     }
     
+    func getCurrentPet() -> HostPetEnum {
+        return currentPet
+    }
+    
     func gerCurrentPetMainColor() -> Color{
         return currentPet.mainColor
     }
+    
+    func getCurrentPetProfileIconName() -> String{
+        return currentPet.petIcon
+    }
+    
     
     func getCurrentHostName() -> String {
         switch currentHost {

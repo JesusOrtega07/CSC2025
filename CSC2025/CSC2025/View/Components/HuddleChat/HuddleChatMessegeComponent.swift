@@ -92,8 +92,8 @@ struct HuddleChatMessageComponent: View {
         HStack {
             
             if !isUser{
-                Image(user)
-                    .desing(color: petChatMessage?.role.mainColor ?? color)
+                Image(CurrentHostService.shared.getCurrentPetProfileIconName())
+                    .desing(color: CurrentHostService.shared.gerCurrentPetMainColor())
             }
             ZStack(alignment: .bottomTrailing) {
                 VStack(alignment: isUser ? .trailing : .leading){
@@ -120,7 +120,7 @@ struct HuddleChatMessageComponent: View {
                 .padding(.vertical, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(color.gradient)
+                        .fill(isUser ? color.gradient : CurrentHostService.shared.gerCurrentPetMainColor().gradient)
                 )
                 
                 
@@ -148,8 +148,8 @@ struct HuddleChatMessageComponent: View {
             .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
             
             if isUser{
-                Image(user)
-                    .desing(color: petChatMessage?.role.mainColor ?? color)
+                Image("user5")
+                    .desing(color: color)
             }
             
         }
