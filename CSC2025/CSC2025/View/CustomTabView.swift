@@ -8,6 +8,7 @@ import SwiftUI
 
 struct CustomTabView: View {
     @StateObject private var viewModel = ViewPrincipalViewModel()
+    @StateObject private var locationManager = LocationManager() 
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var userManager: UserManager
@@ -28,6 +29,7 @@ struct CustomTabView: View {
                         ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
                             .environmentObject(userManager)
                             .environmentObject(groupManager)
+                            .environmentObject(locationManager)
                     case .grupos:
                         ClubesView(
                             userManager: userManager,
@@ -43,6 +45,7 @@ struct CustomTabView: View {
                         ExplorarView(modoMapaInicial: .both)
                             .environmentObject(userManager)
                             .environmentObject(groupManager)
+                            .environmentObject(locationManager)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -58,6 +61,7 @@ struct CustomTabView: View {
             }
         }
         .environmentObject(viewModel)
+        .environmentObject(locationManager)
     }
 }
 
@@ -66,4 +70,5 @@ struct CustomTabView: View {
         .environmentObject(UserManager())
         .environmentObject(LanguageManager())
         .environmentObject(GroupManager(userManager: UserManager()))
+        .environmentObject(LocationManager())
 }

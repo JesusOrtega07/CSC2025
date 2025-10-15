@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ExplorarView: View {
     @EnvironmentObject var groupManager: GroupManager
+    @EnvironmentObject var locationManager: LocationManager
     @Environment(\.dismiss) var dismiss
     var iniciarEnDestinoMapa: Bool = false
     var modoMapaInicial: MapMode = .both
@@ -33,8 +34,10 @@ struct ExplorarView: View {
                 RectangleMap(
                     geo: geo,
                     contenido: $contenidoActual,
-                    selectedGroup: mapViewModel.selectedGroup
+                    selectedGroup: mapViewModel.selectedGroup,
+                    mapViewModel: mapViewModel
                 )
+                .environmentObject(locationManager)
                 
                 CustomButton(action: {
                     dismiss()
@@ -48,4 +51,5 @@ struct ExplorarView: View {
 #Preview {
     ExplorarView()
         .environmentObject(GroupManager(userManager: UserManager()))
+        .environmentObject(LocationManager())
 }

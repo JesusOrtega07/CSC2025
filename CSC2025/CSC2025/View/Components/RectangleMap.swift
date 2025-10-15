@@ -5,6 +5,7 @@
 //  Created by Dan Figueroa on 10/10/25.
 
 import SwiftUI
+import MapKit
 
 enum RectanguloContenido {
     case grupoInicial
@@ -15,6 +16,8 @@ struct RectangleMap: View {
     let geo: GeometryProxy
     @Binding var contenido: RectanguloContenido
     var selectedGroup: GroupModel?
+    @ObservedObject var mapViewModel: MapViewModel
+    @EnvironmentObject var locationManager: LocationManager
     
     var body: some View {
         VStack(spacing: geo.size.height * 0.027) {
@@ -51,6 +54,9 @@ struct RectangleMap: View {
                         
                         CustomButton(
                             action: {
+                                if let userLocation = locationManager.userLocation {
+                                    mapViewModel.calculateRoute(from: userLocation, to: group)
+                                }
                                 contenido = .destinoMapa
                             },
                             style: .standard(
@@ -110,6 +116,7 @@ struct RectangleMap: View {
                 VStack(spacing: 8) {
                     HStack {
                         Button(action: {
+                            mapViewModel.clearRoute()
                             contenido = .grupoInicial
                         }) {
                             Image(systemName: "chevron.left.circle.fill")
@@ -128,7 +135,11 @@ struct RectangleMap: View {
                     
                     HStack(spacing: 40) {
                         CustomButton(
-                            action: { print("Compartir ubicación") },
+                            action: {
+                                if let group = selectedGroup, let userLocation = locationManager.userLocation {
+                                    mapViewModel.calculateRoute(from: userLocation, to: group)
+                                }
+                            },
                             style: .image(
                                 imageName: "car",
                                 width: geo.size.width * 0.08,
@@ -149,6 +160,7 @@ struct RectangleMap: View {
                         
                         CustomButton(
                             action: {
+                                mapViewModel.clearRoute()
                                 contenido = .grupoInicial
                             },
                             style: .image(
@@ -160,38 +172,76 @@ struct RectangleMap: View {
                             .cornerRadius(12)
                     }
                     
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .top, spacing: 30) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Distancia")
-                                    .font(.custom(FontUtility.medium.name, size: 12))
-                                    .foregroundColor(.gray)
-                                
-                                Text("0.5 km")
-                                    .font(.custom(FontUtility.medium.name, size: 20))
-                                    .foregroundColor(.black)
-                            }
-                            .frame(width: 80)
+                    if let route = mapViewModel.route {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Ruta calculada")
+                                .font(.custom(FontUtility.medium.name, size: 16))
+                                .foregroundColor(.black)
+                                .fontWeight(.bold)
                             
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Dirección")
-                                    .font(.custom(FontUtility.medium.name, size: 12))
-                                    .foregroundColor(.gray)
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Distancia")
+                                        .font(.custom(FontUtility.medium.name, size: 12))
+                                        .foregroundColor(.gray)
+                                    
+                                    Text("\(Int(route.distance)) metros")
+                                        .font(.custom(FontUtility.medium.name, size: 16))
+                                        .foregroundColor(.black)
+                                }
                                 
-                                Text("Av. Zares, Col. Carlos V,\nmz 45, lote #20 30720")
-                                    .font(.custom(FontUtility.medium.name, size: 15))
-                                    .foregroundColor(.black)
-                                    .multilineTextAlignment(.trailing)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                Spacer()
+                                
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Tiempo")
+                                        .font(.custom(FontUtility.medium.name, size: 12))
+                                        .foregroundColor(.gray)
+                                    
+                                    Text("\(Int(route.expectedTravelTime / 60)) min")
+                                        .font(.custom(FontUtility.medium.name, size: 16))
+                                        .foregroundColor(.black)
+                                }
                             }
                         }
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 16)
+                        .frame(width: geo.size.width * 0.9)
+                        .background(Color.verdeMexicano.opacity(0.2))
+                        .cornerRadius(12)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(alignment: .top, spacing: 30) {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Distancia")
+                                        .font(.custom(FontUtility.medium.name, size: 12))
+                                        .foregroundColor(.gray)
+                                    
+                                    Text("0.5 km")
+                                        .font(.custom(FontUtility.medium.name, size: 20))
+                                        .foregroundColor(.black)
+                                }
+                                .frame(width: 80)
+                                
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Dirección")
+                                        .font(.custom(FontUtility.medium.name, size: 12))
+                                        .foregroundColor(.gray)
+                                    
+                                    Text("Av. Zares, Col. Carlos V,\nmz 45, lote #20 30720")
+                                        .font(.custom(FontUtility.medium.name, size: 15))
+                                        .foregroundColor(.black)
+                                        .multilineTextAlignment(.trailing)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 20)
+                        .frame(width: geo.size.width * 0.9)
+                        .background(Color.verdeMexicano.opacity(0.2))
+                        .cornerRadius(16)
+                        .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 20)
-                    .frame(width: geo.size.width * 0.9)
-                    .background(Color.verdeMexicano.opacity(0.2))
-                    .cornerRadius(16)
-                    .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
                 }
             }
         }
@@ -207,6 +257,6 @@ struct RectangleMap: View {
 #Preview {
     @Previewable @State var contenido: RectanguloContenido = .grupoInicial
     GeometryReader { geo in
-        RectangleMap(geo: geo, contenido: $contenido)
+        RectangleMap(geo: geo, contenido: $contenido, mapViewModel: MapViewModel())
     }
 }

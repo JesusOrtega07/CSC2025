@@ -33,7 +33,8 @@ struct MapView: View {
                         viewModel.selectGroup(selectedGroup)
                     }
                 },
-                selectedGroup: $viewModel.selectedGroup
+                selectedGroup: $viewModel.selectedGroup,
+                route: $viewModel.route
             ).edgesIgnoringSafeArea(.all)
             
             VStack {
@@ -93,6 +94,14 @@ struct MapView: View {
                     .padding(.trailing, 330)
                     .padding(.bottom, 150)
                 }
+            }
+            
+            if viewModel.isCalculatingRoute {
+                ProgressView("Calculando ruta...")
+                    .padding()
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .shadow(radius: 5)
             }
         }
         .onAppear {

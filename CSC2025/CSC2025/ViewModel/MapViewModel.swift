@@ -12,6 +12,8 @@ class MapViewModel: ObservableObject {
     @Published var mapMode: MapMode
     @Published var hasCenteredInitially = false
     @Published var selectedGroup: GroupModel?
+    @Published var route: MKRoute?
+    @Published var isCalculatingRoute = false
     
     let defaultCoordinate = CLLocationCoordinate2D(latitude: 14.89465690924782, longitude: -92.27133893940712)
     
@@ -47,7 +49,43 @@ class MapViewModel: ObservableObject {
     
     func selectGroup(_ group: GroupModel?) {
         selectedGroup = group
+        route = nil
         print("ViewModel - Grupo seleccionado: \(group?.name ?? "nil")")
+    }
+    
+    func calculateRoute(from userLocation: CLLocationCoordinate2D, to group: GroupModel) {
+        guard selectedGroup?.id == group.id else { return }
+        
+        isCalculatingRoute = true
+        
+        let groupCoordinate = CLLocationCoordinate2D(
+            latitude: group.coordenadas.lat,
+            longitude: group.coordenadas.lon
+        )
+        
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: userLocation))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: groupCoordinate))
+        request.transportType = .automobile
+        
+        let directions = MKDirections(request: request)
+        
+        directions.calculate { [weak self] response, error in
+            DispatchQueue.main.async {
+                self?.isCalculatingRoute = false
+                
+                if let route = response?.routes.first {
+                    self?.route = route
+                    print("Ruta calculada: \(route.distance) metros, \(route.expectedTravelTime) segundos")
+                } else if let error = error {
+                    print("Error calculando ruta: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+    
+    func clearRoute() {
+        route = nil
     }
 }
 

@@ -10,6 +10,7 @@ struct Partido: View {
     let partido: PartidoStruc
     @Environment(\.dismiss) var dismiss
     @StateObject private var partidosViewModel = PartidosViewModel()
+    @EnvironmentObject var locationManager: LocationManager
     
     var body: some View {
         GeometryReader { geo in
@@ -69,6 +70,7 @@ struct Partido: View {
             }
         }.fullScreenCover(isPresented: $partidosViewModel.showMapView) {
             ExplorarView(iniciarEnDestinoMapa: true)
+                .environmentObject(locationManager)
         }
     }
 }
@@ -82,4 +84,5 @@ struct Partido: View {
         fecha: "15 Nov 2025",
         estadio: "Estadio Azteca",
     ))
+    .environmentObject(LocationManager())
 }

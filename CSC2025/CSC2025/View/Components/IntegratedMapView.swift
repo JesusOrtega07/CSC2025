@@ -19,6 +19,7 @@ struct IntegratedMapView: UIViewRepresentable {
     var onGroupSelected: ((GroupModel?) -> Void)?
     
     @Binding var selectedGroup: GroupModel?
+    @Binding var route: MKRoute?
     
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView()
@@ -37,6 +38,7 @@ struct IntegratedMapView: UIViewRepresentable {
     
     func updateUIView(_ uiView: MKMapView, context: Context) {
         updateAnnotations(on: uiView)
+        updateRoute(on: uiView)
 
         let isValidCoordinate = coordinate.latitude != 0 && coordinate.longitude != 0
         
@@ -48,23 +50,6 @@ struct IntegratedMapView: UIViewRepresentable {
         context.coordinator.currentUserImageName = currentUserImageName
         context.coordinator.mapMode = mapMode
         context.coordinator.onGroupSelected = onGroupSelected
-        
-        if let selectedGroup = selectedGroup {
-            if let groupAnnotation = uiView.annotations.first(where: { annotation in
-                if let groupAnn = annotation as? GroupAnnotation {
-                    return groupAnn.group.id == selectedGroup.id
-                }
-                return false
-            }) {
-                if uiView.selectedAnnotations.first?.coordinate != groupAnnotation.coordinate {
-                    uiView.selectAnnotation(groupAnnotation, animated: true)
-                }
-            }
-        } else {
-            uiView.selectedAnnotations.forEach { annotation in
-                uiView.deselectAnnotation(annotation, animated: true)
-            }
-        }
     }
     
     private func updateAnnotations(on mapView: MKMapView) {
@@ -117,6 +102,17 @@ struct IntegratedMapView: UIViewRepresentable {
             }
         default:
             break
+        }
+    }
+    
+    private func updateRoute(on mapView: MKMapView) {
+        mapView.removeOverlays(mapView.overlays)
+        
+        if let route = route {
+            mapView.addOverlay(route.polyline)
+            
+            let padding = UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50)
+            mapView.setVisibleMapRect(route.polyline.boundingMapRect, edgePadding: padding, animated: true)
         }
     }
     
@@ -238,6 +234,17 @@ struct IntegratedMapView: UIViewRepresentable {
             }
             
             return nil
+        }
+        
+        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let polyline = overlay as? MKPolyline {
+                let renderer = MKPolylineRenderer(polyline: polyline)
+                renderer.strokeColor = .blue
+                renderer.lineWidth = 5
+                renderer.alpha = 0.7
+                return renderer
+            }
+            return MKOverlayRenderer(overlay: overlay)
         }
         
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
