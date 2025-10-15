@@ -12,6 +12,9 @@ struct ClubesView: View {
     @EnvironmentObject var groupManager: GroupManager
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
+    
+    @AccessibilityFocusState private var isScreenFocused: Bool
+    @State private var hasAnnounced = false
     @State private var text: String = ""
 
     init(userManager: UserManager, groupManager: GroupManager) {
@@ -31,6 +34,9 @@ struct ClubesView: View {
                         .padding(.trailing, 60)
                         .multilineTextAlignment(.center)
                         .padding(.top, 20)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityLabel("Conéctate con los tuyos")
+                        .accessibilityFocused($isScreenFocused)
                     
                     HorizontalGroupsScrollView(
                         userGroups: viewModel.userGroups,
@@ -40,12 +46,16 @@ struct ClubesView: View {
                         layoutStyle: .horizontalScroll
                     )
                     .padding(.bottom, 20)
+                    .accessibilityLabel("Grupos destacados")
+                    .accessibilityHint("Desliza horizontalmente para ver tus grupos")
                     
                     Rectangle()
                         .overlay(
                             VStack(spacing: 40) {
                                 SearchBarComponent( searchText: $text, action: {})
                                     .padding(.top, 30)
+                                    .accessibilityLabel("Buscar grupos")
+                                    .accessibilityHint("Busca grupos por nombre o características")
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
                                     onExploreGroups: {
@@ -53,6 +63,8 @@ struct ClubesView: View {
                                     },
                                     layoutStyle: .verticalScroll
                                 )
+                                .accessibilityLabel("Lista completa de tus grupos")
+                                .accessibilityHint("Desliza verticalmente para ver todos tus grupos")
                                 Spacer()
                             }
                         )
@@ -60,6 +72,23 @@ struct ClubesView: View {
                         .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
                         .cornerRadius(geo.size.width * 0.09)
                         .position(x: geo.size.width * 0.5, y: geo.size.height * 0.38)
+                        .accessibilityElement(children: .contain)
+                }
+            }
+            .onAppear {
+                guard !hasAnnounced else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    isScreenFocused = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        let mensaje = viewModel.userGroups.isEmpty
+                            ? "Pantalla de clubes. Aún no tienes grupos. Explora y únete a grupos para conectar con personas"
+                            : "Pantalla de clubes. Tienes \(viewModel.userGroups.count) grupos. Desliza para explorar tus grupos y conectar con personas"
+                        UIAccessibility.post(
+                            notification: .announcement,
+                            argument: mensaje
+                        )
+                        hasAnnounced = true
+                    }
                 }
             }
             .sheet(isPresented: $viewModel.showingExplore) {

@@ -19,11 +19,15 @@ struct ViewPrincipal: View {
     @State public var currentGroups: [GroupModel] = []
     @State public var isUpdatingGroups = false
     
+    @AccessibilityFocusState private var isScreenFocused: Bool
+    @State private var hasAnnounced = false
+    
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 Color.moradoMexicano.opacity(0.2)
                     .ignoresSafeArea()
+                    .accessibilityHidden(true)
                 
                 CustomUserProfile(
                     style: .welcomeCard(
@@ -35,24 +39,32 @@ struct ViewPrincipal: View {
                 )
                 .padding(.bottom, geo.size.height * 0.9)
                 .padding(.trailing, geo.size.height * 0.19)
+                .accessibilityLabel("Bienvenido, \(userManager.currentUser?.name ?? viewModel.username)")
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($isScreenFocused)
                 
                 Eslogan(
                     imageNames: ["nous26","somos26", "we are"],
                     size: 250,
                     duration: 2.5
                 ).position(x: geo.size.width / 2, y: geo.size.height * 0.15)
+                .accessibilityLabel("Eslogan de MatchÜp: Nous, Somos, We Are")
+                .accessibilityAddTraits(.isImage)
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                         SearchBarComponent(searchText: $viewModel.text, action: {})
                             .padding(.top, geo.size.height * 0.02)
                             .padding(.bottom, geo.size.height * 0.03)
+                            .accessibilityLabel("Barra de búsqueda")
+                            .accessibilityHint("Busca grupos, usuarios o eventos")
 
                         Text("Conecta con:")
                             .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.070))
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
+                            .accessibilityAddTraits(.isHeader)
                     
                         HStack(spacing: 30) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
@@ -64,10 +76,15 @@ struct ViewPrincipal: View {
                                         updateGroupsWithAnimation()
                                     }
                                 )
+                                .accessibilityLabel("Filtro: \(title)")
+                                .accessibilityHint("Filtra los grupos por \(title)")
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAddTraits(viewModel.selectedFilter == title ? .isSelected : [])
                             }
                         }
                         .padding(.top, 5)
                         .padding(.bottom, geo.size.height * 0.03)
+                        .accessibilityElement(children: .contain)
                         
                         ZStack {
                             CustomUserProfile(
@@ -81,6 +98,8 @@ struct ViewPrincipal: View {
                                     size: geo.size.width * 0.45
                                 )
                             )
+                            .accessibilityLabel("Tu perfil con aura")
+                            .accessibilityHint("Muestra tu presencia y grupos cercanos")
                             
                             if let userLocation = locationManager.userLocation, !isUpdatingGroups {
                                 GroupsOverlayView(
@@ -90,6 +109,8 @@ struct ViewPrincipal: View {
                                     auraSize: geo.size.width * 0.45,
                                     filterChanged: viewModel.filterChanged
                                 )
+                                .accessibilityLabel("Grupos disponibles: \(currentGroups.count)")
+                                .accessibilityHint("Explora los grupos que están cerca de ti")
                             }
                             
                             VStack {
@@ -108,6 +129,9 @@ struct ViewPrincipal: View {
                                         height: 45
                                     )
                                 )
+                                .accessibilityLabel("Explorar")
+                                .accessibilityHint("Explora grupos y conecta con personas")
+                                .accessibilityAddTraits(.isButton)
                             }
                         }
                         .frame(height: geo.size.width * 0.65)
@@ -120,6 +144,7 @@ struct ViewPrincipal: View {
                                 .bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, geo.size.width * 0.05)
+                                .accessibilityAddTraits(.isHeader)
                             
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 15) {
@@ -136,11 +161,16 @@ struct ViewPrincipal: View {
                                                 }
                                             )
                                         )
+                                        .accessibilityLabel(item.texto)
+                                        .accessibilityHint("Toca para ver más información sobre \(item.texto)")
+                                        .accessibilityAddTraits(.isButton)
                                     }
                                 }
                                 .padding(.horizontal, geo.size.width * 0.05)
                                 .padding(.vertical, 20)
                             }
+                            .accessibilityLabel("Sección de características")
+                            .accessibilityHint("Desliza horizontalmente para explorar más opciones")
 
                             Text("Partidos")
                                 .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.060))
@@ -148,6 +178,7 @@ struct ViewPrincipal: View {
                                 .bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, geo.size.width * 0.05)
+                                .accessibilityAddTraits(.isHeader)
                             
                             CustomRectangle(
                                 estilo: .partidos(
@@ -170,6 +201,8 @@ struct ViewPrincipal: View {
                                 )
                             )
                             .padding(.horizontal, geo.size.width * 0.05)
+                            .accessibilityLabel("Lista de partidos próximos")
+                            .accessibilityHint("Toca para ver detalles de los partidos")
                         }
                     }
                     .frame(width: geo.size.width)
@@ -182,6 +215,8 @@ struct ViewPrincipal: View {
                         Spacer()
                         LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
                             .padding(.top, geo.size.height * 0.006)
+                            .accessibilityLabel("Selector de idioma")
+                            .accessibilityHint("Cambia el idioma de la aplicación")
                     }
                     Spacer()
                 }.padding(.trailing, geo.size.height * 0.02)
@@ -190,6 +225,18 @@ struct ViewPrincipal: View {
         .onAppear {
             locationManager.requestLocationPermission()
             currentGroups = getFilteredGroups()
+            
+            guard !hasAnnounced else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                isScreenFocused = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    UIAccessibility.post(
+                        notification: .announcement,
+                        argument: "Pantalla principal de MatchÜp. Conecta con personas cerca de ti, explora grupos y descubre partidos"
+                    )
+                    hasAnnounced = true
+                }
+            }
         }
         .onChange(of: viewModel.selectedFilter) { oldValue, newValue in
             updateGroupsWithAnimation()
@@ -208,11 +255,11 @@ struct ViewPrincipal: View {
             }
         }
         .fullScreenCover(isPresented: $mostrarCamara) {
-                CaptureView()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AbrirCamara"))) { _ in
-                    mostrarCamara = true
-                }
+            CaptureView()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AbrirCamara"))) { _ in
+                mostrarCamara = true
+            }
     }
 }
 #Preview {
