@@ -144,7 +144,6 @@ struct RectangleMap: View {
                         CustomButton(
                             action: {
                                 if mapViewModel.mapMode == .stadiums {
-                                    // Calcular ruta al Estadio Azteca
                                     if let userLocation = locationManager.userLocation {
                                         mapViewModel.calculateRouteToEstadioAzteca(from: userLocation)
                                     }
