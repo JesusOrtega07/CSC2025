@@ -15,6 +15,7 @@ struct ClubesView: View {
     
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
+    @State private var text: String = ""
 
     init(userManager: UserManager, groupManager: GroupManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
@@ -51,7 +52,7 @@ struct ClubesView: View {
                     Rectangle()
                         .overlay(
                             VStack(spacing: 40) {
-                                SearchBarComponent()
+                                SearchBarComponent( searchText: $text, action: {})
                                     .padding(.top, 30)
                                     .accessibilityLabel("Buscar grupos")
                                     .accessibilityHint("Busca grupos por nombre o características")

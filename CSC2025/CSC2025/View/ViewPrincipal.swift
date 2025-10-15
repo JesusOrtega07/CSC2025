@@ -53,7 +53,7 @@ struct ViewPrincipal: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
-                        SearchBarComponent()
+                        SearchBarComponent(searchText: $viewModel.text, action: {})
                             .padding(.top, geo.size.height * 0.02)
                             .padding(.bottom, geo.size.height * 0.03)
                             .accessibilityLabel("Barra de búsqueda")
