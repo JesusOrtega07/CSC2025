@@ -202,12 +202,14 @@ extension HostPetEnum{
         case .zayu:
             return .verdeMexicano.opacity(0.7)
         case .clutch:
-            return .lila
+            return .blue
         case .maple:
-            return .lila
+            return .red
         }
     }
 }
+
+
 
 
 struct hostColors{

@@ -20,7 +20,7 @@ class ViewPrincipalViewModel: ObservableObject {
     @Published var mapaModoInicial: MapMode = .both
     @Published var userLocation: (lat: Double, lon: Double) = (14.8768616736667, -92.25861461636524)
     @Published var filterChanged: Bool = false
-    
+    @Published var text: String = ""
     init(
         username: String = "Andy",
         userImage: String = "user2",

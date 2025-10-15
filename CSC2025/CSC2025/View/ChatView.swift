@@ -42,6 +42,7 @@ private struct WelcomeBubble: View {
 struct ChatView: View {
     @StateObject private var chat = PetChatFeature()
     @ObservedObject var ChatVM = ChatViewModel()
+    @State var messegeContent: String = ""
     @Environment(\.dismiss) var dismiss
     var body: some View {
         GeometryReader { geo in
@@ -50,18 +51,21 @@ struct ChatView: View {
                     .ignoresSafeArea()
                 
                 VStack{
-                    WelcomeBubble(geometry: geo)
-                        .padding(.leading, 10)
-                    //                            .position(x: geo.size.width * 0.7, y: geo.size.height * 0.3)
-                        .border(Color.white)
-                    
-                    HStack{
-                        CustomButton(action: {
-                            print("ola")
-                        }, style: .image(imageName: "vocero", width: 50, height: 50))
-                        .padding()
-                        Spacer()
+                    VStack{
+                        WelcomeBubble(geometry: geo)
+                            .padding(.leading, 10)
+                        //                            .position(x: geo.size.width * 0.7, y: geo.size.height * 0.3)
+                        
+                        HStack{
+                            CustomButton(action: {
+                                print("ola")
+                            }, style: .image(imageName: "vocero", width: 50, height: 50))
+                            .padding(.bottom)
+                            .padding(.leading)
+                            Spacer()
+                        }
                     }
+                    .frame(height: 350)
                     Spacer()
                     
                     RoundedRectangle(cornerRadius: 30)
@@ -70,137 +74,47 @@ struct ChatView: View {
                         .ignoresSafeArea()
                         .overlay(
                             VStack{
-                                ScrollView{
-                                    LazyVStack{
-                                        ForEach(chat.messages) { message in
-                                            //ChatBubble(message: message)
-                                            HuddleChatMessageComponent(content: "",
-                                                                       petChatMessage: message ,
-                                                                       color: .lila,
-                                                                       user: "Test",
-                                                                       senderLanguage: Language.english.rawValue,
-                                                                       userMainLanguage: Language.spanish.rawValue
-                                            )
-                                            .frame(width: 400)
-                                            .border(Color.blue)
+                                ScrollViewReader { proxy in
+                                    ScrollView {
+                                        LazyVStack {
+                                            ForEach(chat.messages) { message in
+                                                HuddleChatMessageComponent(
+                                                    content: "",
+                                                    petChatMessage: message,
+                                                    color: .lila,
+                                                    user: "Test",
+                                                    senderLanguage: Language.english.rawValue,
+                                                    userMainLanguage: Language.spanish.rawValue
+                                                )
+                                                .frame(maxWidth: geo.size.width * 0.85, alignment: .leading)
+                                                .id(message.id)
+                                            }
                                         }
                                     }
-                                }.border(Color.blue)
+                                    .onChange(of: chat.messages.count) { _, _ in
+                                        if let lastMessage = chat.messages.last {
+                                            withAnimation {
+                                                proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                                            }
+                                        }
+                                    }
+                                }
                                 SearchBarComponent(
-                                    searchText: ChatVM.messageText,
+                                    searchText: $messegeContent,
                                     action: {
                                         Task {
-                                            try await chat.sendMessage(ChatVM.messageText)
-                                            print(ChatVM.messageText)
-                                            ChatVM.messageText = ""
+                                            try await chat.sendMessage(messegeContent)
+                                            print("Text \(messegeContent)")
+                                            messegeContent = ""
                                         }
                                     },
                                     style: .withSend)
                                 .padding()
                             }
                         )
-                    
-                    
-                    //                    VStack{
-                    //                        Spacer()
-                    //                        Rectangle()
-                    //                            .overlay(
-                    //                                ZStack{
-                    //                                    VStack{
-                    //                                        ScrollView {
-                    //                                            LazyVStack {
-                    //                                                ForEach(chat.messages) { message in
-                    //                                                    //ChatBubble(message: message)
-                    //                                                    HuddleChatMessageComponent(content: "",petChatMessage: message , color: .lila, user: "Test", senderLanguage: Language.english.rawValue, userMainLanguage: Language.spanish.rawValue)
-                    //                                                        .frame(width: .infinity, height: .infinity)
-                    //                                                        .border(Color.blue)
-                    //                                                }
-                    //                                            }
-                    //                                        }//.frame(width: geo.size.width * 1, height: geo.size.height * 0.74)
-                    //                                        .border(Color.red)
-                    //                                        SearchBarComponent(
-                    //                                            searchText: ChatVM.messageText,
-                    //                                            action: {
-                    //                                                Task {
-                    //                                                    try await chat.sendMessage(ChatVM.messageText)
-                    //                                                    ChatVM.messageText = ""
-                    //                                                }
-                    //                                            },
-                    //                                            style: .withSend)
-                    //                                    }
-                    //
-                    //                                }
-                    //                            )
-                    //                            .foregroundColor(.white)
-                    //                            .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
-                    //                            .cornerRadius(geo.size.width * 0.09)
-                    //                    }
-                    
                     Spacer()
                     
-                }.border(Color.red)
-                
-                
-                //                ZStack {
-                //                    Image("Burbuja")
-                //                        .resizable()
-                //                        .frame(width: 150, height: 150)
-                //
-                //                    Text("Bienvenido!\n Mi nombre es \(HostPetEnum.zayu.rawValue)")
-                //                        .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.03))
-                //                        .foregroundColor(.moradoMexicano)
-                //                        .multilineTextAlignment(.center)
-                //                        .frame(width: geo.size.width * 0.3, height: geo.size.height * 0.3)
-                //                        .padding(.bottom, 15)
-                //                    CustomButton(action: {
-                //                        print("ola")
-                //                    }, style: .image(imageName: "vocero", width: 50, height: 50))
-                //                    .position(x: geo.size.width * 0.16 , y: geo.size.height * 0.73)
-                //                    //.position(x: geo.size.width * 0.12, y: geo.size.height * 0.28)
-                //                }
-                //.position(x: geo.size.width * 0.45, y: geo.size.height * 0.05)
-                
-                //                VStack{
-                //                    Spacer()
-                //                    Rectangle()
-                //                        .overlay(
-                //                            ZStack{
-                //                                VStack{
-                //                                    ScrollView {
-                //                                        LazyVStack {
-                //                                            ForEach(chat.messages) { message in
-                //                                                //ChatBubble(message: message)
-                //                                                HuddleChatMessageComponent(content: "",petChatMessage: message , color: .lila, user: "Test", senderLanguage: Language.english.rawValue, userMainLanguage: Language.spanish.rawValue)
-                //                                                    .frame(width: .infinity, height: .infinity)
-                //                                                    .border(Color.blue)
-                //                                            }
-                //                                        }
-                //                                    }//.frame(width: geo.size.width * 1, height: geo.size.height * 0.74)
-                //                                    .border(Color.red)
-                //                                    SearchBarComponent(
-                //                                        searchText: ChatVM.messageText,
-                //                                        action: {
-                //                                            Task {
-                //                                                try await chat.sendMessage(ChatVM.messageText)
-                //                                                ChatVM.messageText = ""
-                //                                            }
-                //                                        },
-                //                                        style: .withSend)
-                //                                }
-                //
-                //                            }
-                //                        )
-                //                        .foregroundColor(.white)
-                //                        .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
-                //                        .cornerRadius(geo.size.width * 0.09)
-                //                }
-                //                .border(Color.blue)
-                //                .frame(height: geo.size.height * 0.6)
-                //                .position(x: geo.size.width * 0.5, y: geo.size.height * 0.7)
-                //
-                //                .position(x: geo.size.width * 0.5, y: geo.size.height * 0.99)
-                //
-                //                .border(Color.black)
+                }
                 
                 CustomButton(action: {
                     dismiss()

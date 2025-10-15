@@ -13,7 +13,7 @@ enum SearchBarStyle {
 }
 
 struct SearchBarComponent: View {
-    @State var searchText: String = ""
+    @Binding var searchText: String
     var compactMode: Bool = false
     var action: () -> Void
     
@@ -155,7 +155,7 @@ struct SearchBarComponent: View {
 #Preview {
     VStack(spacing: 20) {
        
-        SearchBarComponent(action: {}, style: .withSend)
+        SearchBarComponent(searchText: .constant("Hola"), action: {}, style: .withSend)
     
         Spacer()
     }

@@ -86,91 +86,77 @@ struct HuddleChatMessageComponent: View {
     
     @StateObject private var translationState = TranslationState()
     
+    var isUser: Bool { petChatMessage?.role.isUser == true}
+    
     var body: some View {
-        GeometryReader { geometry in
-            HStack {
-                if (petChatMessage?.role.isUser == true) {
-                    Spacer()
-                }
-                
-                if (petChatMessage?.role.isUser == false || petChatMessage == nil){
-                    Image(user)
-                        .desing(color: petChatMessage?.role.mainColor ?? color, width: geometry.size.width * 0.2, height: geometry.size.height * 0.3)
-                }
-//                    .resizable()
-//                    .scaledToFill()
-//                    .frame(width: geometry.size.width * 0.3)
-//                    .bubbleGlassEffect(color: , width: geometry.size.width * 0.2, height: )
-                    //.border(Color.red)
-                
-                ZStack(alignment: .bottomTrailing) {
+        HStack {
+            
+            if !isUser{
+                Image(user)
+                    .desing(color: petChatMessage?.role.mainColor ?? color)
+            }
+            ZStack(alignment: .bottomTrailing) {
+                VStack(alignment: isUser ? .trailing : .leading){
                     VStack(alignment: .leading, spacing: 8) {
                         Text(petChatMessage?.content ?? content)
                             .foregroundStyle(Color.white)
+                            .fixedSize(horizontal: false, vertical: true)
                         
                         if translationState.isLoading {
-                            ProgressView()
-                                .scaleEffect(0.8)
-                                .foregroundColor(.white)
+                            HStack {
+                                Spacer()
+                                ProgressView().tint(.white)
+                            }
                         } else if translationState.isTranslated && !translationState.translatedText.isEmpty {
                             Text(translationState.translatedText)
-                                .foregroundStyle(Color.white.opacity(0.9))
+                                .foregroundStyle(.white.opacity(0.8))
                                 .font(.subheadline)
+                                .transition(.opacity)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .padding()
-                    .background(
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(color)
-                    )
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: translationState.isTranslated)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: translationState.isLoading)
-                    
-                    if petChatMessage == nil{
-                        Button(action: {
-                            Task {
-                                await translationState.toggleTranslation(
-                                    content: content,
-                                    userMainLanguage: userMainLanguage,
-                                    senderLanguage: senderLanguage
-                                )
-                            }
-                        }) {
-                            Image(translationState.isTranslated ? "translate" : "translate")
-                                .resizable()
-                                .scaledToFit()
-                                .padding(10)
-                                .frame(maxWidth: geometry.size.width * 0.15)
-                                .overlay {
-                                    if translationState.isLoading {
-                                        ProgressView()
-                                            .scaleEffect(0.6)
-                                    }
-                                }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(color.gradient)
+                )
+                
+                
+                
+                if translationState.isTranslationReady && !translationState.isLoading {
+                    Button {
+                        Task {
+                            await translationState.toggleTranslation(
+                                content: petChatMessage?.content ?? content,
+                                userMainLanguage: userMainLanguage,
+                                senderLanguage: senderLanguage
+                            )
                         }
-                        .padding([.bottom, .trailing], 2)
-                        .disabled(!translationState.isTranslationReady || translationState.isLoading)
-                        .opacity((translationState.isTranslationReady && !translationState.isLoading) ? 1.0 : 0.5)
+                    } label: {
+                        Label("Traducir", systemImage: "globe")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
                     }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                
-                if (petChatMessage?.role.isUser == true && petChatMessage != nil){
-                    Image(user)
-                        .desing(color: petChatMessage?.role.mainColor ?? color, width: geometry.size.width * 0.2, height: geometry.size.height * 0.3)
-                }
-                if (petChatMessage?.role.isUser == false) {
-                    Spacer()
-                }
-                
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onAppear {
-                Task {
-                    await preloadTranslation()
+                    .buttonStyle(.plain)
+                    .transition(.opacity)
+                    .padding(.trailing, 13)
+                    .padding(.bottom, 7)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
+            
+            if isUser{
+                Image(user)
+                    .desing(color: petChatMessage?.role.mainColor ?? color)
+            }
+            
         }
+        .padding(.horizontal)
+        .padding(.vertical, 20)
+        .onAppear { Task { await preloadTranslation() } }
+    
     }
     
     private func preloadTranslation() async {
@@ -209,20 +195,20 @@ extension AnyTransition {
 }
 
 extension Image {
-    func desing(color: Color, width: CGFloat, height: CGFloat) -> some View {
+    func desing(color: Color) -> some View {
         self
             .resizable()
             .scaledToFill()
-            .frame(width: width, height: height)
-            .bubbleGlassEffect(color: color, width: width, height: height)
+            .frame(maxWidth: 60)
+            .bubbleGlassEffect(color: color)
     }
 }
 
 
 extension View {
-    func bubbleGlassEffect(color: Color, width: CGFloat, height: CGFloat) -> some View {
+    func bubbleGlassEffect(color: Color) -> some View {
         self
-            .frame(maxWidth: width, maxHeight: height)
+            .frame(maxWidth: 60, maxHeight: 60)
             .padding()
             .background(
                 ZStack {
@@ -265,7 +251,7 @@ extension View {
                                 ]),
                                 center: .center,
                                 startRadius: 0,
-                                endRadius: width * 0.3
+                                endRadius: 0.3
                             )
                         )
                         .blur(radius: 2)

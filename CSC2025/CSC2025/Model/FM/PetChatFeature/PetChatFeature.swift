@@ -106,8 +106,8 @@ extension PetChatMessage.PetMessageRole {
         case .user:
             return Color.blue
         case .pet:
-//            return CurrentHostService.shared.gerCurrentPetMainColor()
-            return Color.verdeMexicano.opacity(0.7)
+            return CurrentHostService.shared.gerCurrentPetMainColor()
+            //return Color.verdeMexicano.opacity(0.7)
         }
     }
 }
