@@ -69,8 +69,11 @@ struct Partido: View {
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
             }
         }.fullScreenCover(isPresented: $partidosViewModel.showMapView) {
-            ExplorarView(iniciarEnDestinoMapa: true)
-                .environmentObject(locationManager)
+            ExplorarView(
+                iniciarEnDestinoMapa: true,
+                modoMapaInicial: .stadiums
+            )
+            .environmentObject(locationManager)
         }
     }
 }

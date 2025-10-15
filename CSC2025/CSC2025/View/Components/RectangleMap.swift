@@ -126,17 +126,29 @@ struct RectangleMap: View {
                         }
                         Spacer()
                     }
-                    
-                    Text("Cómo llegar")
-                        .font(.custom(FontUtility.medium.name, size: 20))
-                        .fontWeight(.bold)
-                        .foregroundColor(.black)
-                        .padding(.trailing, 210)
+                    if mapViewModel.mapMode == .stadiums {
+                        Text("Cómo llegar al Estadio")
+                            .font(.custom(FontUtility.medium.name, size: 20))
+                            .fontWeight(.bold)
+                            .foregroundColor(.black)
+                            .padding(.trailing, 150)
+                    } else {
+                        Text("Cómo llegar")
+                            .font(.custom(FontUtility.medium.name, size: 20))
+                            .fontWeight(.bold)
+                            .foregroundColor(.black)
+                            .padding(.trailing, 210)
+                    }
                     
                     HStack(spacing: 40) {
                         CustomButton(
                             action: {
-                                if let group = selectedGroup, let userLocation = locationManager.userLocation {
+                                if mapViewModel.mapMode == .stadiums {
+                                    // Calcular ruta al Estadio Azteca
+                                    if let userLocation = locationManager.userLocation {
+                                        mapViewModel.calculateRouteToEstadioAzteca(from: userLocation)
+                                    }
+                                } else if let group = selectedGroup, let userLocation = locationManager.userLocation {
                                     mapViewModel.calculateRoute(from: userLocation, to: group)
                                 }
                             },
@@ -202,6 +214,32 @@ struct RectangleMap: View {
                                         .foregroundColor(.black)
                                 }
                             }
+                        if mapViewModel.mapMode == .stadiums {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Destino")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("Estadio Azteca")
+                                            .font(.custom(FontUtility.medium.name, size: 14))
+                                            .foregroundColor(.black)
+                                    }
+                                    
+                                    Spacer()
+                                    
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("Ubicación")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("Ciudad de México")
+                                            .font(.custom(FontUtility.medium.name, size: 14))
+                                            .foregroundColor(.black)
+                                    }
+                                }
+                                .padding(.top, 8)
+                            }
                         }
                         .padding(.horizontal, 24)
                         .padding(.vertical, 16)
@@ -209,38 +247,74 @@ struct RectangleMap: View {
                         .background(Color.verdeMexicano.opacity(0.2))
                         .cornerRadius(12)
                     } else {
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack(alignment: .top, spacing: 30) {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("Distancia")
-                                        .font(.custom(FontUtility.medium.name, size: 12))
-                                        .foregroundColor(.gray)
+                        if mapViewModel.mapMode == .stadiums {
+                            VStack(alignment: .leading, spacing: 0) {
+                                HStack(alignment: .top, spacing: 30) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Estadio")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("Azteca")
+                                            .font(.custom(FontUtility.medium.name, size: 20))
+                                            .foregroundColor(.black)
+                                            .fontWeight(.bold)
+                                    }
+                                    .frame(width: 80)
                                     
-                                    Text("0.5 km")
-                                        .font(.custom(FontUtility.medium.name, size: 20))
-                                        .foregroundColor(.black)
-                                }
-                                .frame(width: 80)
-                                
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("Dirección")
-                                        .font(.custom(FontUtility.medium.name, size: 12))
-                                        .foregroundColor(.gray)
-                                    
-                                    Text("Av. Zares, Col. Carlos V,\nmz 45, lote #20 30720")
-                                        .font(.custom(FontUtility.medium.name, size: 15))
-                                        .foregroundColor(.black)
-                                        .multilineTextAlignment(.trailing)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Información")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("Ciudad de México\nCapacidad: 87,000")
+                                            .font(.custom(FontUtility.medium.name, size: 15))
+                                            .foregroundColor(.black)
+                                            .multilineTextAlignment(.leading)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                             }
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 20)
+                            .frame(width: geo.size.width * 0.9)
+                            .background(Color.verdeMexicano.opacity(0.2))
+                            .cornerRadius(16)
+                            .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
+                        } else {
+                            VStack(alignment: .leading, spacing: 0) {
+                                HStack(alignment: .top, spacing: 30) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Distancia")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("0.5 km")
+                                            .font(.custom(FontUtility.medium.name, size: 20))
+                                            .foregroundColor(.black)
+                                    }
+                                    .frame(width: 80)
+                                    
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        Text("Dirección")
+                                            .font(.custom(FontUtility.medium.name, size: 12))
+                                            .foregroundColor(.gray)
+                                        
+                                        Text("Av. Zares, Col. Carlos V,\nmz 45, lote #20 30720")
+                                            .font(.custom(FontUtility.medium.name, size: 15))
+                                            .foregroundColor(.black)
+                                            .multilineTextAlignment(.trailing)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 20)
+                            .frame(width: geo.size.width * 0.9)
+                            .background(Color.verdeMexicano.opacity(0.2))
+                            .cornerRadius(16)
+                            .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
                         }
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 20)
-                        .frame(width: geo.size.width * 0.9)
-                        .background(Color.verdeMexicano.opacity(0.2))
-                        .cornerRadius(16)
-                        .shadow(color: .gray.opacity(0.2), radius: 8, x: 0, y: 2)
                     }
                 }
             }

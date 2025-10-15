@@ -89,6 +89,38 @@ class MapViewModel: ObservableObject {
     }
 }
 
+// EXTENSIÓN PARA RUTAS A COORDENADAS DIRECTAS
+extension MapViewModel {
+    func calculateRoute(from userLocation: CLLocationCoordinate2D, to destination: CLLocationCoordinate2D) {
+        isCalculatingRoute = true
+        
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: MKPlacemark(coordinate: userLocation))
+        request.destination = MKMapItem(placemark: MKPlacemark(coordinate: destination))
+        request.transportType = .automobile
+        
+        let directions = MKDirections(request: request)
+        
+        directions.calculate { [weak self] response, error in
+            DispatchQueue.main.async {
+                self?.isCalculatingRoute = false
+                
+                if let route = response?.routes.first {
+                    self?.route = route
+                    print("Ruta calculada al estadio: \(route.distance) metros, \(route.expectedTravelTime) segundos")
+                } else if let error = error {
+                    print("Error calculando ruta al estadio: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+    
+    func calculateRouteToEstadioAzteca(from userLocation: CLLocationCoordinate2D) {
+        let estadioAztecaCoordinate = CLLocationCoordinate2D(latitude: 19.3028, longitude: -99.1506)
+        calculateRoute(from: userLocation, to: estadioAztecaCoordinate)
+    }
+}
+
 enum MapMode {
     case groups
     case stadiums
