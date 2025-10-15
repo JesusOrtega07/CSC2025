@@ -12,6 +12,8 @@ struct LogIn: View {
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var groupManager: GroupManager
     
+    @AccessibilityFocusState private var isScreenFocused: Bool
+    @State private var hasAnnounced = false
 
     var body: some View {
         NavigationStack {
@@ -31,18 +33,22 @@ struct LogIn: View {
                                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.055))
                                         .foregroundColor(.black)
                                         .bold()
+                                        .accessibilityAddTraits(.isHeader)
+                                        .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login_title"] ?? "Registro en MatchÜp")
                                     
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
                                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.025))
                                         .foregroundColor(.black)
                                         .bold()
                                         .padding(.bottom, geo.size.width * 0.05)
+                                        .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
 
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
                                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
                                         .foregroundColor(.black)
                                         .bold()
                                         .frame(width: geo.size.width * 0.8, alignment: .leading)
+                                        .accessibilityHidden(true)
 
                                     CustomTextField(
                                         placeholder: "ejemplo@gmail.com",
@@ -57,12 +63,15 @@ struct LogIn: View {
                                     )
                                     .padding(.horizontal)
                                     .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                                    .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
+                                    .accessibilityHint("Ingresa tu dirección de correo electrónico")
 
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
                                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
                                         .foregroundColor(.black)
                                         .bold()
                                         .frame(width: geo.size.width * 0.8, alignment: .leading)
+                                        .accessibilityHidden(true)
 
                                     CustomTextField(
                                         placeholder: "********",
@@ -78,6 +87,8 @@ struct LogIn: View {
                                     .padding(.horizontal)
                                     .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
                                     .padding(.bottom, geo.size.width * 0.03)
+                                    .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
+                                    .accessibilityHint("Ingresa tu contraseña")
                                     
                                     CustomButton(
                                         action: {
@@ -93,18 +104,27 @@ struct LogIn: View {
                                             height: geo.size.height * 0.06
                                         )
                                     )
+                                    .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["login"] ?? "Iniciar Sesión")
+                                    .accessibilityHint("Inicia sesión con tu correo y contraseña")
+                                    .accessibilityAddTraits(.isButton)
 
                                     HStack(spacing: geo.size.width * 0.01) {
                                         Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["no_account"] ?? "¿No tienes una cuenta?")
                                             .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.030))
                                             .foregroundColor(.black)
+                                            .accessibilityHidden(true)
 
                                         NavigationLink(destination: Register()) {
                                             Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "ÚNETE")
                                                 .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.030))
                                                 .foregroundColor(.moradoMexicano)
                                         }
+                                        .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "Únete")
+                                        .accessibilityHint("Navega a la pantalla de registro para crear una nueva cuenta")
                                     }
+                                    .accessibilityElement(children: .combine)
+                                    .accessibilityLabel("¿No tienes una cuenta? " + (infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["join"] ?? "Únete"))
+                                    .accessibilityHint("Navega a la pantalla de registro para crear una nueva cuenta")
                                 }
                             )
                             .foregroundColor(.white)
@@ -124,7 +144,12 @@ struct LogIn: View {
                                 shadowEnabled: true,
                                 animationEnabled: true
                             )
-                        ).position(x: geo.size.width * 0.42, y: geo.size.height * 0.17)
+                        )
+                        .position(x: geo.size.width * 0.42, y: geo.size.height * 0.17)
+                        .accessibilityLabel("Logo de MatchÜp")
+                        .accessibilityAddTraits(.isImage)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityFocused($isScreenFocused)
                     
                         VStack {
                             HStack {
@@ -132,8 +157,26 @@ struct LogIn: View {
                                 LanguagePicker(selectedLanguage: $languageManager.selectedIdioma)
                                     .padding(.trailing, geo.size.width * 0.23)
                                     .padding(.top, geo.size.height * 0)
+                                    .accessibilityLabel("Selector de idioma")
+                                    .accessibilityHint("Cambia el idioma de la aplicación")
                             }
                             Spacer()
+                        }
+                    }
+                }
+                .onAppear {
+                    // Focus the app title to announce it, ensuring layout has finished
+                    guard !hasAnnounced else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        // Primero, enfocar el encabezado para que VoiceOver lo lea
+                        isScreenFocused = true
+                        // Luego, anunciar un mensaje adicional un poco después
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                            UIAccessibility.post(
+                                notification: .announcement,
+                                argument: "Pantalla de inicio de sesión. Ingresa tu correo electrónico y contraseña para acceder a MatchÜp"
+                            )
+                            hasAnnounced = true
                         }
                     }
                 }
@@ -146,10 +189,10 @@ struct LogIn: View {
         }
     }
 }
-
 #Preview {
     LogIn()
         .environmentObject(UserManager())
         .environmentObject(LanguageManager())
         .environmentObject(GroupManager(userManager: UserManager()))
 }
+
