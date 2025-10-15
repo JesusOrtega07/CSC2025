@@ -4,7 +4,6 @@
 //
 //  Created by Dan Figueroa on 13/10/25.
 //
-
 import SwiftUI
 
 struct ClubesView: View {
@@ -49,7 +48,6 @@ struct ClubesView: View {
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
                                     onExploreGroups: {
-                                        // Activar el fullScreenCover
                                         showingExploreView = true
                                     },
                                     layoutStyle: .verticalScroll

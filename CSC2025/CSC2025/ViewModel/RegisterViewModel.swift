@@ -16,8 +16,11 @@ class RegisterViewModel: ObservableObject {
     @Published var acceptedTerms: Bool = false
     @Published var showConfiguration: Bool = false
     @Published var isLoggedIn: Bool = false
-    @Published var selectedImage: String = "user1" // Nueva propiedad para la imagen
-    @Published var showImagePicker: Bool = false // Para mostrar el picker
+    @Published var selectedImage: String = "user1"
+    @Published var showImagePicker: Bool = false 
+    
+    
+    let availableImages = ["user1", "user2", "user3", "user4", "user5", "user6","user7","user8","user9","user10","user11","user12","user13","user14","user15"]
     
     func register() {
         print("""
