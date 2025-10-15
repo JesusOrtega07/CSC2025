@@ -31,10 +31,10 @@ struct ExplorarView: View {
                     .environmentObject(mapViewModel)
                 
                 RectangleMap(
-                                   geo: geo,
-                                   contenido: $contenidoActual,
-                                   selectedGroup: mapViewModel.selectedGroup
-                               )
+                    geo: geo,
+                    contenido: $contenidoActual,
+                    selectedGroup: mapViewModel.selectedGroup
+                )
                 
                 CustomButton(action: {
                     dismiss()
