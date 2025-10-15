@@ -6,9 +6,11 @@
 //
 
 import Foundation
+import SwiftUI
 
 enum HostEnum: CaseIterable{
     case mexicoCity
+    
     case toronto
     case miami
 }
@@ -190,6 +192,19 @@ extension HostPetEnum{
             return "Place holder"
         case .maple:
             return "Place holder"
+        }
+    }
+}
+
+extension HostPetEnum{
+    var mainColor: Color{
+        switch self{
+        case .zayu:
+            return .verdeMexicano.opacity(0.7)
+        case .clutch:
+            return .lila
+        case .maple:
+            return .lila
         }
     }
 }

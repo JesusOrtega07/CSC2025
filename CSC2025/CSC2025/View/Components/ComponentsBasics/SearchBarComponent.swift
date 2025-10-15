@@ -13,8 +13,10 @@ enum SearchBarStyle {
 }
 
 struct SearchBarComponent: View {
-    @State private var searchText: String = ""
+    @State var searchText: String = ""
     var compactMode: Bool = false
+    var action: () -> Void
+    
     var style: SearchBarStyle = .standard
     
     private var textFieldPadding: CGFloat {
@@ -117,9 +119,7 @@ struct SearchBarComponent: View {
                     .font(.system(size: compactMode ? 14 : 16))
                 
                 ZStack {
-                    Button(action: {
-                        print("Enviando mensaje: \(searchText)")
-                    }) {
+                    Button(action: action) {
                         Image(systemName: "paperplane.fill")
                             .resizable()
                             .scaledToFit()
@@ -155,7 +155,7 @@ struct SearchBarComponent: View {
 #Preview {
     VStack(spacing: 20) {
        
-        SearchBarComponent(style: .withSend)
+        SearchBarComponent(action: {}, style: .withSend)
     
         Spacer()
     }

@@ -6,40 +6,114 @@
 //
 
 import SwiftUI
+import Foundation
+internal import Combine
+
+@MainActor
+class TranslationState: ObservableObject {
+    @Published var isTranslated: Bool = false
+    @Published var translatedText: String = ""
+    @Published var isLoading: Bool = false
+    @Published var isTranslationReady: Bool = false
+    
+    
+    private var translationTask: Task<Void, Never>?
+    
+    func toggleTranslation(content: String, userMainLanguage: String, senderLanguage: String) async {
+        // Cancelar cualquier traducción en curso
+        translationTask?.cancel()
+        
+        translationTask = Task { @MainActor in
+            guard isTranslationReady else { return }
+            
+            if isTranslated {
+                isTranslated = false
+            } else {
+                await performTranslation(
+                    content: content,
+                    userMainLanguage: userMainLanguage,
+                    senderLanguage: senderLanguage
+                )
+            }
+        }
+        
+        await translationTask?.value
+    }
+    
+    private func performTranslation(content: String, userMainLanguage: String, senderLanguage: String) async {
+        isLoading = true
+        defer { isLoading = false }
+        
+        do {
+            let result = try await fmTranslation(
+                text: content,
+                userMainLanguage: userMainLanguage,
+                senderLanguage: senderLanguage
+            )
+            
+            // Verificar que la tarea no fue cancelada
+            guard !Task.isCancelled else { return }
+            
+            translatedText = result
+            isTranslated = true
+        } catch {
+            print("Error en traducción: \(error)")
+            translatedText = "Error en traducción"
+            isTranslated = true
+        }
+    }
+    
+    func fmTranslation(text: String, userMainLanguage: String, senderLanguage: String) async throws -> String {
+        let translator = SimpleTranslator(
+            sourceText: text,
+            from: senderLanguage,
+            to: userMainLanguage
+        )
+        
+        try await translator.translate()
+        return translator.result
+    }
+}
 
 struct HuddleChatMessageComponent: View {
     let content: String
-    let petContent: ChatMessage? = nil
+    let isPerson: Bool = true
+    let petChatMessage: PetChatMessage?
     let color: Color
     let user: String
     let senderLanguage: String
     let userMainLanguage: String
-    @State private var isTranslated: Bool = false
-    @State private var translatedText: String = ""
-    @State private var isLoading: Bool = false
-    @State private var isTranslationReady: Bool = false
+    
+    @StateObject private var translationState = TranslationState()
     
     var body: some View {
         GeometryReader { geometry in
             HStack {
-                Image(user)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geometry.size.width * 0.3)
-                    .bubbleGlassEffect(color: .lila, width: geometry.size.width * 0.2, height: geometry.size.height * 0.3)
-                    .border(Color.red)
+                if (petChatMessage?.role.isUser == true) {
+                    Spacer()
+                }
+                
+                if (petChatMessage?.role.isUser == false || petChatMessage == nil){
+                    Image(user)
+                        .desing(color: petChatMessage?.role.mainColor ?? color, width: geometry.size.width * 0.2, height: geometry.size.height * 0.3)
+                }
+//                    .resizable()
+//                    .scaledToFill()
+//                    .frame(width: geometry.size.width * 0.3)
+//                    .bubbleGlassEffect(color: , width: geometry.size.width * 0.2, height: )
+                    //.border(Color.red)
                 
                 ZStack(alignment: .bottomTrailing) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(content)
+                        Text(petChatMessage?.content ?? content)
                             .foregroundStyle(Color.white)
                         
-                        if isLoading {
+                        if translationState.isLoading {
                             ProgressView()
                                 .scaleEffect(0.8)
                                 .foregroundColor(.white)
-                        } else if isTranslated && !translatedText.isEmpty {
-                            Text(translatedText)
+                        } else if translationState.isTranslated && !translationState.translatedText.isEmpty {
+                            Text(translationState.translatedText)
                                 .foregroundStyle(Color.white.opacity(0.9))
                                 .font(.subheadline)
                         }
@@ -49,31 +123,45 @@ struct HuddleChatMessageComponent: View {
                         RoundedRectangle(cornerRadius: 20)
                             .fill(color)
                     )
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isTranslated)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isLoading)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: translationState.isTranslated)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: translationState.isLoading)
                     
-                    Button(action: {
-                        Task {
-                            await toggleTranslation()
-                        }
-                    }) {
-                        Image(isTranslated ? "translate" : "translate")
-                            .resizable()
-                            .scaledToFit()
-                            .padding(10)
-                            .frame(maxWidth: geometry.size.width * 0.15)
-                            .overlay {
-                                if isLoading {
-                                    ProgressView()
-                                        .scaleEffect(0.6)
-                                }
+                    if petChatMessage == nil{
+                        Button(action: {
+                            Task {
+                                await translationState.toggleTranslation(
+                                    content: content,
+                                    userMainLanguage: userMainLanguage,
+                                    senderLanguage: senderLanguage
+                                )
                             }
+                        }) {
+                            Image(translationState.isTranslated ? "translate" : "translate")
+                                .resizable()
+                                .scaledToFit()
+                                .padding(10)
+                                .frame(maxWidth: geometry.size.width * 0.15)
+                                .overlay {
+                                    if translationState.isLoading {
+                                        ProgressView()
+                                            .scaleEffect(0.6)
+                                    }
+                                }
+                        }
+                        .padding([.bottom, .trailing], 2)
+                        .disabled(!translationState.isTranslationReady || translationState.isLoading)
+                        .opacity((translationState.isTranslationReady && !translationState.isLoading) ? 1.0 : 0.5)
                     }
-                    .padding([.bottom, .trailing], 2)
-                    .disabled(!isTranslationReady || isLoading)
-                    .opacity((isTranslationReady && !isLoading) ? 1.0 : 0.5)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                
+                if (petChatMessage?.role.isUser == true && petChatMessage != nil){
+                    Image(user)
+                        .desing(color: petChatMessage?.role.mainColor ?? color, width: geometry.size.width * 0.2, height: geometry.size.height * 0.3)
+                }
+                if (petChatMessage?.role.isUser == false) {
+                    Spacer()
+                }
                 
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -86,51 +174,27 @@ struct HuddleChatMessageComponent: View {
     }
     
     private func preloadTranslation() async {
-        guard !isTranslationReady else { return }
+        guard !translationState.isTranslationReady,
+                  !(petChatMessage?.role.isUser == false && content.isEmpty) else { return }
         
-        isLoading = true
-        defer { isLoading = false }
+        translationState.isLoading = true
+        defer { translationState.isLoading = false }
         
         do {
-            let result = try await fmTranslation(
+            let result = try await translationState.fmTranslation(
                 text: content,
                 userMainLanguage: userMainLanguage,
                 senderLanguage: senderLanguage
             )
-            translatedText = result
+            translationState.translatedText = result
             withAnimation {
-                isTranslationReady = true
+                translationState.isTranslationReady = true
             }
         } catch {
             print("Error en pre-carga de traducción: \(error)")
-            translatedText = "Error en traducción"
-            isTranslationReady = true
+            translationState.translatedText = "Error en traducción"
+            translationState.isTranslationReady = true
         }
-    }
-    
-    private func toggleTranslation() async {
-        guard isTranslationReady else { return }
-        
-        if isTranslated {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                isTranslated = false
-            }
-        } else {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                isTranslated = true
-            }
-        }
-    }
-    
-    private func fmTranslation(text: String, userMainLanguage: String, senderLanguage: String) async throws -> String {
-        let translator = SimpleTranslator(
-            sourceText: text,
-            from: senderLanguage,
-            to: userMainLanguage
-        )
-        
-        try await translator.translate()
-        return translator.result
     }
 }
 
@@ -141,6 +205,16 @@ extension AnyTransition {
             insertion: .move(edge: .bottom).combined(with: .opacity),
             removal: .move(edge: .top).combined(with: .opacity)
         )
+    }
+}
+
+extension Image {
+    func desing(color: Color, width: CGFloat, height: CGFloat) -> some View {
+        self
+            .resizable()
+            .scaledToFill()
+            .frame(width: width, height: height)
+            .bubbleGlassEffect(color: color, width: width, height: height)
     }
 }
 
@@ -203,8 +277,12 @@ extension View {
     }
 }
 
+
+
+
 #Preview {
-    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation worked ", color: .lila, user: "memoji4", senderLanguage: "English", userMainLanguage: "Spanish")
+    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation work", petChatMessage: nil, color: .lila, user: "memoji4", senderLanguage: Language.english.rawValue, userMainLanguage: Language.spanish.rawValue)
         .frame(width: 340,height: 200)
     
 }
+

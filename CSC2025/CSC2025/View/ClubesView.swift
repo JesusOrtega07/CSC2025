@@ -43,7 +43,7 @@ struct ClubesView: View {
                     Rectangle()
                         .overlay(
                             VStack(spacing: 40) {
-                                SearchBarComponent()
+                                SearchBarComponent( action: {})
                                     .padding(.top, 30)
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
