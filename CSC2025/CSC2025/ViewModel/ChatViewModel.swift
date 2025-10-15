@@ -10,5 +10,4 @@ internal import Combine
 
 class ChatViewModel: ObservableObject{
     @Published var messageText = ""
-    
 }

@@ -31,12 +31,12 @@ enum Nationality {
     case italian
 }
 
-enum Language {
-    case spanish
-    case english
-    case french
-    case portuguese
-    case italian
+enum Language: String{
+    case spanish = "Spanish"
+    case english = "English"
+    case french = "French"
+    case portuguese = "Portuguese"
+    case italian = "Italian"
 }
 
 enum Disability {

@@ -12,6 +12,7 @@ struct ClubesView: View {
     @EnvironmentObject var groupManager: GroupManager
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
+    @State private var text: String = ""
 
     init(userManager: UserManager, groupManager: GroupManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
@@ -43,7 +44,7 @@ struct ClubesView: View {
                     Rectangle()
                         .overlay(
                             VStack(spacing: 40) {
-                                SearchBarComponent()
+                                SearchBarComponent( searchText: $text, action: {})
                                     .padding(.top, 30)
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
