@@ -11,10 +11,10 @@ internal import Combine
 class MapViewModel: ObservableObject {
     @Published var mapMode: MapMode
     @Published var hasCenteredInitially = false
+    @Published var selectedGroup: GroupModel? // ✅ Asegúrate de que esté como @Published
     
     let defaultCoordinate = CLLocationCoordinate2D(latitude: 14.89465690924782, longitude: -92.27133893940712)
     
-    // Coordenadas de los estadios
     let estadios: [Estadio] = [
         Estadio(
             nombre: "Estadio Azteca",
@@ -43,6 +43,11 @@ class MapViewModel: ObservableObject {
     
     func resetCentering() {
         hasCenteredInitially = false
+    }
+    
+    func selectGroup(_ group: GroupModel?) {
+        selectedGroup = group
+        print("ViewModel - Grupo seleccionado: \(group?.name ?? "nil")") // ✅ Debug
     }
 }
 

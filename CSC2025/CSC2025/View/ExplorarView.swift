@@ -13,20 +13,28 @@ struct ExplorarView: View {
     var iniciarEnDestinoMapa: Bool = false
     var modoMapaInicial: MapMode = .both
     @State private var contenidoActual: RectanguloContenido
+    @StateObject private var mapViewModel: MapViewModel
+    
     
     init(iniciarEnDestinoMapa: Bool = false, modoMapaInicial: MapMode = .both) {
-        self.iniciarEnDestinoMapa = iniciarEnDestinoMapa
-        self.modoMapaInicial = modoMapaInicial
-        _contenidoActual = State(initialValue: iniciarEnDestinoMapa ? .destinoMapa : .grupoInicial)
-    }
+            self.iniciarEnDestinoMapa = iniciarEnDestinoMapa
+            self.modoMapaInicial = modoMapaInicial
+            _contenidoActual = State(initialValue: iniciarEnDestinoMapa ? .destinoMapa : .grupoInicial)
+            _mapViewModel = StateObject(wrappedValue: MapViewModel(initialMode: modoMapaInicial))
+        }
     
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                MapView(initialMode: modoMapaInicial)
+                MapView(viewModel: mapViewModel)
                     .padding(.bottom, geo.size.height * 0.30)
+                    .environmentObject(mapViewModel)
                 
-                RectangleMap(geo: geo, contenido: $contenidoActual)
+                RectangleMap(
+                                   geo: geo,
+                                   contenido: $contenidoActual,
+                                   selectedGroup: mapViewModel.selectedGroup
+                               )
                 
                 CustomButton(action: {
                     dismiss()
