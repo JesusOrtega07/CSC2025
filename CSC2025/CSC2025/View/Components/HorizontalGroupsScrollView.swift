@@ -16,6 +16,8 @@ struct HorizontalGroupsScrollView: View {
     let userGroups: [GroupModel]
     let onExploreGroups: () -> Void
     let layoutStyle: GroupLayoutStyle
+    @EnvironmentObject var messageManager: MessageManager
+    @EnvironmentObject var userManager: UserManager
     
     init(userGroups: [GroupModel], onExploreGroups: @escaping () -> Void, layoutStyle: GroupLayoutStyle = .horizontalScroll) {
         self.userGroups = userGroups
@@ -46,29 +48,33 @@ struct HorizontalGroupsScrollView: View {
     }
 
     private var verticalScrollView: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Tus Grupos")
-                .font(.custom(FontUtility.semiBold.name, size: 20))
-                .foregroundColor(.black)
-                .padding(.horizontal, 16)
-            
-            if userGroups.isEmpty {
-                EmptyGroupsView()
-            } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: 8) {
-                        ForEach(userGroups) { group in
-                            NavigationLink(destination: ChatIndividualView(group: group)) {
-                                GroupCardViewH(group: group)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                        }
-                    }
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Tus Grupos")
+                    .font(.custom(FontUtility.semiBold.name, size: 20))
+                    .foregroundColor(.black)
                     .padding(.horizontal, 16)
+                
+                if userGroups.isEmpty {
+                    EmptyGroupsView()
+                } else {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        LazyVStack(spacing: 8) {
+                            ForEach(userGroups) { group in
+                                NavigationLink(destination: ChatIndividualView(
+                                    group: group,
+                                    messageManager: messageManager,
+                                    userManager: userManager       
+                                )) {
+                                    GroupCardViewH(group: group)
+                                }
+                                .buttonStyle(PlainButtonStyle())
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
                 }
             }
         }
-    }
 }
 
 struct GroupCardView: View {

@@ -9,10 +9,12 @@ import SwiftUI
 
 struct ExplorarView: View {
     @EnvironmentObject var groupManager: GroupManager
+    @EnvironmentObject var locationManager: LocationManager
     @Environment(\.dismiss) var dismiss
     var iniciarEnDestinoMapa: Bool = false
     var modoMapaInicial: MapMode = .both
     @State private var contenidoActual: RectanguloContenido
+    @StateObject private var mapViewModel: MapViewModel
     
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
@@ -21,21 +23,23 @@ struct ExplorarView: View {
         self.iniciarEnDestinoMapa = iniciarEnDestinoMapa
         self.modoMapaInicial = modoMapaInicial
         _contenidoActual = State(initialValue: iniciarEnDestinoMapa ? .destinoMapa : .grupoInicial)
+        _mapViewModel = StateObject(wrappedValue: MapViewModel(initialMode: modoMapaInicial))
     }
     
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                MapView(initialMode: modoMapaInicial)
+                MapView(viewModel: mapViewModel)
                     .padding(.bottom, geo.size.height * 0.30)
-                    .accessibilityLabel("Mapa de grupos y ubicaciones")
-                    .accessibilityHint("Muestra la ubicación de grupos cercanos en el mapa")
-                    .accessibilityAddTraits(.isImage)
-                    .accessibilityFocused($isScreenFocused)
+                    .environmentObject(mapViewModel)
                 
-                RectangleMap(geo: geo, contenido: $contenidoActual)
-                    .accessibilityLabel("Panel de información de grupos")
-                    .accessibilityHint("Muestra detalles de los grupos seleccionados")
+                RectangleMap(
+                    geo: geo,
+                    contenido: $contenidoActual,
+                    selectedGroup: mapViewModel.selectedGroup,
+                    mapViewModel: mapViewModel
+                )
+                .environmentObject(locationManager)
                 
                 CustomButton(action: {
                     dismiss()
@@ -62,10 +66,21 @@ struct ExplorarView: View {
                 }
             }
         }
+        .onAppear {
+            if mapViewModel.mapMode == .stadiums {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    if let userLocation = locationManager.userLocation {
+                        mapViewModel.calculateRouteToEstadioAzteca(from: userLocation)
+                        contenidoActual = .destinoMapa
+                    }
+                }
+            }
+        }
     }
 }
 
 #Preview {
     ExplorarView()
         .environmentObject(GroupManager(userManager: UserManager()))
+        .environmentObject(LocationManager())
 }

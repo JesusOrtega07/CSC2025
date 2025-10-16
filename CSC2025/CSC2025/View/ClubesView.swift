@@ -4,23 +4,24 @@
 //
 //  Created by Dan Figueroa on 13/10/25.
 //
-
 import SwiftUI
 
 struct ClubesView: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
+    @EnvironmentObject var messageManager: MessageManager 
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
-    
+    @State private var showingExploreView = false
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
     @State private var text: String = ""
 
-    init(userManager: UserManager, groupManager: GroupManager) {
+    init(userManager: UserManager, groupManager: GroupManager, messageManager: MessageManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
             userManager: userManager,
-            groupManager: groupManager
+            groupManager: groupManager,
+            messageManager: messageManager
         ))
     }
     
@@ -41,7 +42,7 @@ struct ClubesView: View {
                     HorizontalGroupsScrollView(
                         userGroups: viewModel.userGroups,
                         onExploreGroups: {
-                            viewModel.exploreGroups()
+                            showingExploreView = true
                         },
                         layoutStyle: .horizontalScroll
                     )
@@ -59,7 +60,7 @@ struct ClubesView: View {
                                 HorizontalGroupsScrollView(
                                     userGroups: viewModel.userGroups,
                                     onExploreGroups: {
-                                        viewModel.exploreGroups()
+                                        showingExploreView = true
                                     },
                                     layoutStyle: .verticalScroll
                                 )
@@ -91,12 +92,13 @@ struct ClubesView: View {
                     }
                 }
             }
-            .sheet(isPresented: $viewModel.showingExplore) {
-                ExploreGroupsView(
-                    groupManager: viewModel.groupManager,
-                    userManager: viewModel.userManager
-                ).presentationDetents([.fraction(0.72)])
-            }
+        }
+        .fullScreenCover(isPresented: $showingExploreView) {
+            ExploreGroupsView(
+                groupManager: groupManager,
+                userManager: userManager,
+                messageManager: messageManager
+            )
         }
     }
 }
@@ -104,13 +106,16 @@ struct ClubesView: View {
 #Preview {
     let userManager = UserManager()
     let groupManager = GroupManager(userManager: userManager)
+    let messageManager = MessageManager(userManager: userManager)
     
     let _ = userManager.login(email: "ana@matchup.com", password: "password123")
     
     return ClubesView(
         userManager: userManager,
-        groupManager: groupManager
+        groupManager: groupManager,
+        messageManager: messageManager
     )
     .environmentObject(userManager)
     .environmentObject(groupManager)
+    .environmentObject(messageManager)
 }

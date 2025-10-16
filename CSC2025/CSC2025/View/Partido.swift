@@ -4,13 +4,13 @@
 //
 //  Created by Dan Figueroa on 11/10/25.
 //
-
 import SwiftUI
 
 struct Partido: View {
     let partido: PartidoStruc
     @Environment(\.dismiss) var dismiss
     @StateObject private var partidosViewModel = PartidosViewModel()
+    @EnvironmentObject var locationManager: LocationManager
     
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
@@ -58,10 +58,7 @@ struct Partido: View {
                     HStack(spacing: geo.size.height * 0.05) {
                         CustomButton(action: {
                             print("Peso presionado para \(partido.nombreCompleto)")
-                        }, style: .imageWithText(imageName: "moneda", text: "Peso", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 24, width: 40, height: 40))
-                        .accessibilityLabel("Peso")
-                        .accessibilityHint("Ver información sobre precios y boletos del partido")
-                        .accessibilityAddTraits(.isButton)
+                        }, style: .imageWithText(imageName: "peso", text: "Peso", fontColor: .white, isSelected: false, fontName: FontUtility.medium.name, fontSize: 24, width: 40, height: 40))
                         
                         CustomButton(action: {
                             print("Ruta presionado para \(partido.nombreCompleto)")
@@ -90,22 +87,12 @@ struct Partido: View {
                 .accessibilityHint("Regresa a la pantalla anterior")
                 .accessibilityAddTraits(.isButton)
             }
-        }
-        .onAppear {
-            guard !hasAnnounced else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                isScreenFocused = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    UIAccessibility.post(
-                        notification: .announcement,
-                        argument: "Detalles del partido entre \(partido.equipoLocal) y \(partido.equipoVisitante). \(partido.etapa) a las \(partido.hora)"
-                    )
-                    hasAnnounced = true
-                }
-            }
-        }
-        .fullScreenCover(isPresented: $partidosViewModel.showMapView) {
-            ExplorarView(iniciarEnDestinoMapa: true)
+        }.fullScreenCover(isPresented: $partidosViewModel.showMapView) {
+            ExplorarView(
+                iniciarEnDestinoMapa: true,
+                modoMapaInicial: .stadiums
+            )
+            .environmentObject(locationManager)
         }
     }
 }
@@ -119,4 +106,5 @@ struct Partido: View {
         fecha: "15 Nov 2025",
         estadio: "Estadio Azteca"
     ))
+    .environmentObject(LocationManager())
 }

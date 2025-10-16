@@ -119,7 +119,7 @@ class GroupManager: ObservableObject {
         )
         
         let grupo5 = GroupModel(
-            name: "Italian Cooking Lovers",
+            name: "Chinos Cooking Lovers",
             creator: defaultUsers[6],
             creationDate: Date().addingTimeInterval(-86400 * 2),
             members: [defaultUsers[6], defaultUsers[9], defaultUsers[1], defaultUsers[7]],
@@ -131,8 +131,8 @@ class GroupManager: ObservableObject {
                     timestamp: Date().addingTimeInterval(-86400 * 2)
                 )
             ],
-            language: .italian,
-            nationality: .italian,
+            language: .中文,
+            nationality: .chino,
             groupIconName: "group_italian",
             coordenadas: (14.8680, -92.2610)
         )
@@ -150,7 +150,7 @@ class GroupManager: ObservableObject {
                     timestamp: Date().addingTimeInterval(-86400 * 5)
                 )
             ],
-            language: .portuguese,
+            language: .Português,
             nationality: .portuguese,
             groupIconName: "group_portuguese",
             coordenadas: (14.8795, -92.2675)

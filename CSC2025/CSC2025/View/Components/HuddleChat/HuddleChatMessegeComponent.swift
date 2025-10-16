@@ -267,7 +267,7 @@ extension View {
 
 
 #Preview {
-    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation work", petChatMessage: nil, color: .lila, user: "memoji4", senderLanguage: Language.english.rawValue, userMainLanguage: Language.spanish.rawValue)
+    HuddleChatMessageComponent(content: "This is a place holder who is now a prove to show if the translation work", petChatMessage: nil, color: .lila, user: "memoji4", senderLanguage: Language.english.displayName, userMainLanguage: Language.spanish.displayName)
         .frame(width: 340,height: 200)
     
 }

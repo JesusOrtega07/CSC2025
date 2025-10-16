@@ -137,7 +137,7 @@ struct CustomRectangle: View {
                     
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: -15) {
-                            ForEach(Array(imagenes.prefix(4).enumerated()), id: \.offset) { index, imagen in
+                            ForEach(Array(imagenes.prefix(5).enumerated()), id: \.offset) { index, imagen in
                                 Image(imagen)
                                     .resizable()
                                     .scaledToFill()

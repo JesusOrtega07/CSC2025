@@ -83,8 +83,8 @@ struct ChatView: View {
                                                     petChatMessage: message,
                                                     color: .lila,
                                                     user: "Test",
-                                                    senderLanguage: Language.english.rawValue,
-                                                    userMainLanguage: Language.spanish.rawValue
+                                                    senderLanguage: Language.english.displayName,
+                                                    userMainLanguage: Language.spanish.displayName
                                                 )
                                                 .frame(maxWidth: geo.size.width * 0.85, alignment: .leading)
                                                 .id(message.id)

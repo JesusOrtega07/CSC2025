@@ -158,7 +158,7 @@ struct ChatViewTest: View {
                 LazyVStack {
                     ForEach(chat.messages) { message in
                         //ChatBubble(message: message)
-                        HuddleChatMessageComponent(content: "",petChatMessage: message , color: .lila, user: "Test", senderLanguage: Language.english.rawValue, userMainLanguage: Language.spanish.rawValue)
+                        HuddleChatMessageComponent(content: "",petChatMessage: message , color: .lila, user: "Test", senderLanguage: Language.english.displayName, userMainLanguage: Language.spanish.displayName)
                             .frame(width: 400, height: 200)
                             .border(Color.blue)
                     }

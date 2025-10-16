@@ -39,11 +39,11 @@ struct Comment: Identifiable ,Equatable{
 extension Nationality {
     var imageName: String {
         switch self {
-        case .mexican: return "mexican_flag"
-        case .american: return "american_flag"
-        case .french: return "french_flag"
-        case .portuguese: return "portuguese_flag"
-        case .italian: return "italian_flag"
+        case .mexican: return "Español"
+        case .american: return "Ingles"
+        case .french: return "Frances"
+        case .portuguese: return "Portugues"
+        case .chino: return "chinoM"
         }
     }
     
@@ -53,7 +53,7 @@ extension Nationality {
         case .american: return "Americano"
         case .french: return "Francés"
         case .portuguese: return "Portugués"
-        case .italian: return "Italiano"
+        case .chino: return "Chino"
         }
     }
 }
@@ -61,11 +61,11 @@ extension Nationality {
 extension Language {
     var imageName: String {
         switch self {
-        case .spanish: return "spanish_lang"
-        case .english: return "english_lang"
-        case .french: return "french_lang"
-        case .portuguese: return "portuguese_lang"
-        case .italian: return "italian_lang"
+        case .spanish: return "Español"
+        case .english: return "Ingles"
+        case .french: return "Frances"
+        case .Português: return "Portugues"
+        case .中文: return "ChinoM"
         }
     }
     
@@ -74,8 +74,8 @@ extension Language {
         case .spanish: return "Español"
         case .english: return "English"
         case .french: return "Français"
-        case .portuguese: return "Português"
-        case .italian: return "Italiano"
+        case .Português: return "Português"
+        case .中文: return "中文"
         }
     }
 }

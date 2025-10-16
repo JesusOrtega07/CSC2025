@@ -10,11 +10,9 @@ struct Register: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel = RegisterViewModel()
     @EnvironmentObject var languageManager: LanguageManager
-    
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
     
-    let availableImages = ["user1", "user2", "user3", "user4", "user5", "user6"]
 
     var body: some View {
         if viewModel.isLoggedIn {
@@ -279,7 +277,7 @@ struct Register: View {
                 .sheet(isPresented: $viewModel.showImagePicker) {
                     ImagePickerComponent(
                         selectImage: $viewModel.selectedImage,
-                        availableImages: availableImages
+                        availableImages: viewModel.availableImages
                     )
                     .presentationDetents([.medium])
                 }

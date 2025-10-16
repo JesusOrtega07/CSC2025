@@ -16,10 +16,10 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana",
+            name: "Dan",
             profileIconName: "user1",
-            email: "ana@matchup.com",
-            password: "password123",
+            email: "Dan@matchup.com",
+            password: "123",
             hasDisability: true,
             nationality: .mexican,
             disabilities: [.visual],
@@ -73,7 +73,7 @@ class UserManager: ObservableObject {
             hasDisability: false,
             nationality: .portuguese,
             disabilities: [],
-            language: .portuguese
+            language: .Português
         ),
         User(
             name: "Marco",
@@ -81,9 +81,9 @@ class UserManager: ObservableObject {
             email: "marco@matchup.com",
             password: "password123",
             hasDisability: true,
-            nationality: .italian,
+            nationality: .chino,
             disabilities: [.visual, .movility],
-            language: .italian
+            language: .中文
         ),
         User(
             name: "Elena",
@@ -111,9 +111,9 @@ class UserManager: ObservableObject {
             email: "isabella@matchup.com",
             password: "password123",
             hasDisability: false,
-            nationality: .italian,
+            nationality: .chino,
             disabilities: [],
-            language: .italian
+            language: .中文
         ),
         User(
             name: "Pierre",
@@ -153,7 +153,7 @@ class UserManager: ObservableObject {
             hasDisability: false,
             nationality: .portuguese,
             disabilities: [],
-            language: .portuguese
+            language: .Português
         ),
         User(
             name: "Claire",

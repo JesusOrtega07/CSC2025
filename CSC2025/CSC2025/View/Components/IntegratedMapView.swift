@@ -16,6 +16,10 @@ struct IntegratedMapView: UIViewRepresentable {
     var groups: [GroupModel] = []
     var currentUserImageName: String = "user1"
     var mapMode: MapMode = .both
+    var onGroupSelected: ((GroupModel?) -> Void)?
+    
+    @Binding var selectedGroup: GroupModel?
+    @Binding var route: MKRoute?
     
     func makeUIView(context: Context) -> MKMapView {
         let mapView = MKMapView()
@@ -34,6 +38,7 @@ struct IntegratedMapView: UIViewRepresentable {
     
     func updateUIView(_ uiView: MKMapView, context: Context) {
         updateAnnotations(on: uiView)
+        updateRoute(on: uiView)
 
         let isValidCoordinate = coordinate.latitude != 0 && coordinate.longitude != 0
         
@@ -44,6 +49,7 @@ struct IntegratedMapView: UIViewRepresentable {
         
         context.coordinator.currentUserImageName = currentUserImageName
         context.coordinator.mapMode = mapMode
+        context.coordinator.onGroupSelected = onGroupSelected
     }
     
     private func updateAnnotations(on mapView: MKMapView) {
@@ -99,6 +105,17 @@ struct IntegratedMapView: UIViewRepresentable {
         }
     }
     
+    private func updateRoute(on mapView: MKMapView) {
+        mapView.removeOverlays(mapView.overlays)
+        
+        if let route = route {
+            mapView.addOverlay(route.polyline)
+            
+            let padding = UIEdgeInsets(top: 50, left: 50, bottom: 50, right: 50)
+            mapView.setVisibleMapRect(route.polyline.boundingMapRect, edgePadding: padding, animated: true)
+        }
+    }
+    
     private func centerMap(on mapView: MKMapView, coordinate: CLLocationCoordinate2D) {
         var coordinates = [coordinate]
         
@@ -141,16 +158,23 @@ struct IntegratedMapView: UIViewRepresentable {
     }
     
     func makeCoordinator() -> Coordinator {
-        Coordinator(currentUserImageName: currentUserImageName, mapMode: mapMode)
+        Coordinator(
+            currentUserImageName: currentUserImageName,
+            mapMode: mapMode,
+            onGroupSelected: onGroupSelected
+        )
     }
     
     class Coordinator: NSObject, MKMapViewDelegate {
         var currentUserImageName: String
         var mapMode: MapMode
+        var onGroupSelected: ((GroupModel?) -> Void)?
+        private var lastSelectedGroup: GroupModel?
         
-        init(currentUserImageName: String = "user1", mapMode: MapMode = .both) {
+        init(currentUserImageName: String = "user1", mapMode: MapMode = .both, onGroupSelected: ((GroupModel?) -> Void)? = nil) {
             self.currentUserImageName = currentUserImageName
             self.mapMode = mapMode
+            self.onGroupSelected = onGroupSelected
         }
         
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
@@ -212,12 +236,49 @@ struct IntegratedMapView: UIViewRepresentable {
             return nil
         }
         
+        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if let polyline = overlay as? MKPolyline {
+                let renderer = MKPolylineRenderer(polyline: polyline)
+                renderer.strokeColor = .blue
+                renderer.lineWidth = 5
+                renderer.alpha = 0.7
+                return renderer
+            }
+            return MKOverlayRenderer(overlay: overlay)
+        }
+        
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
             if let groupAnnotation = view.annotation as? GroupAnnotation {
                 print("Grupo seleccionado: \(groupAnnotation.group.name)")
-                print("Miembros: \(groupAnnotation.group.members.count)")
+             
+                if lastSelectedGroup?.id != groupAnnotation.group.id {
+                    lastSelectedGroup = groupAnnotation.group
+                    DispatchQueue.main.async {
+                        self.onGroupSelected?(groupAnnotation.group)
+                    }
+                }
             } else if let estadioAnnotation = view.annotation as? EstadioAnnotation {
                 print("Estadio seleccionado: \(estadioAnnotation.estadio.nombre)")
+            } else if view.annotation is UserAnnotation {
+                
+            }
+        }
+        
+        func mapView(_ mapView: MKMapView, didDeselect view: MKAnnotationView) {
+            if view.annotation is GroupAnnotation {
+                print("Grupo deseleccionado")
+            }
+        }
+        
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            if !mapView.selectedAnnotations.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    if mapView.selectedAnnotations.isEmpty {
+                        print("Deseleccionando grupo")
+                        self.lastSelectedGroup = nil
+                        self.onGroupSelected?(nil)
+                    }
+                }
             }
         }
     }

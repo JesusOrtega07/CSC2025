@@ -11,10 +11,10 @@ struct MapView: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
     @StateObject private var locationManager = LocationManager()
-    @StateObject private var viewModel: MapViewModel
+    @ObservedObject var viewModel: MapViewModel
     
-    init(initialMode: MapMode = .both) {
-        _viewModel = StateObject(wrappedValue: MapViewModel(initialMode: initialMode))
+    init(viewModel: MapViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
     }
     
     var body: some View {
@@ -26,7 +26,15 @@ struct MapView: View {
                 estadios: viewModel.estadios,
                 groups: groupManager.groups,
                 currentUserImageName: userManager.currentUser?.profileIconName ?? "user1",
-                mapMode: viewModel.mapMode
+                mapMode: viewModel.mapMode,
+                onGroupSelected: { selectedGroup in
+                    DispatchQueue.main.async {
+                        print("📍 MapView - Recibiendo grupo: \(selectedGroup?.name ?? "nil")")
+                        viewModel.selectGroup(selectedGroup)
+                    }
+                },
+                selectedGroup: $viewModel.selectedGroup,
+                route: $viewModel.route
             ).edgesIgnoringSafeArea(.all)
             
             VStack {
@@ -37,21 +45,33 @@ struct MapView: View {
                             title: "Grupos",
                             systemImage: "person.3.fill",
                             isSelected: viewModel.mapMode == .groups,
-                            action: { viewModel.changeMapMode(.groups) }
+                            action: {
+                                DispatchQueue.main.async {
+                                    viewModel.changeMapMode(.groups)
+                                }
+                            }
                         )
                         
                         MapModeButton(
                             title: "Estadios",
                             systemImage: "soccerball",
                             isSelected: viewModel.mapMode == .stadiums,
-                            action: { viewModel.changeMapMode(.stadiums) }
+                            action: {
+                                DispatchQueue.main.async {
+                                    viewModel.changeMapMode(.stadiums)
+                                }
+                            }
                         )
                         
                         MapModeButton(
                             title: "Ambos",
                             systemImage: "square.grid.2x2",
                             isSelected: viewModel.mapMode == .both,
-                            action: { viewModel.changeMapMode(.both) }
+                            action: {
+                                DispatchQueue.main.async {
+                                    viewModel.changeMapMode(.both)
+                                }
+                            }
                         )
                     }
                     .padding(.trailing, 10)
@@ -63,9 +83,11 @@ struct MapView: View {
                     Spacer()
                     LocationButton {
                         if locationManager.userLocation != nil {
-                            viewModel.resetCentering()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            DispatchQueue.main.async {
                                 viewModel.resetCentering()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    viewModel.resetCentering()
+                                }
                             }
                         }
                     }
@@ -73,13 +95,23 @@ struct MapView: View {
                     .padding(.bottom, 150)
                 }
             }
+            
+            if viewModel.isCalculatingRoute {
+                ProgressView("Calculando ruta...")
+                    .padding()
+                    .background(Color.white)
+                    .cornerRadius(10)
+                    .shadow(radius: 5)
+            }
         }
         .onAppear {
             locationManager.requestLocationPermission()
         }
         .onChange(of: locationManager.userLocation) { oldLocation, newLocation in
             if newLocation != nil && !viewModel.hasCenteredInitially {
-                viewModel.resetCentering()
+                DispatchQueue.main.async {
+                    viewModel.resetCentering()
+                }
             }
         }
     }
@@ -92,7 +124,7 @@ extension CLLocationCoordinate2D: @retroactive Equatable {
 }
 
 #Preview {
-    MapView()
+    MapView(viewModel: MapViewModel())
         .environmentObject(UserManager())
         .environmentObject(GroupManager(userManager: UserManager()))
 }
