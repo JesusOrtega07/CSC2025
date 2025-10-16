@@ -16,6 +16,9 @@ struct ExplorarView: View {
     @State private var contenidoActual: RectanguloContenido
     @StateObject private var mapViewModel: MapViewModel
     
+    @AccessibilityFocusState private var isScreenFocused: Bool
+    @State private var hasAnnounced = false
+    
     init(iniciarEnDestinoMapa: Bool = false, modoMapaInicial: MapMode = .both) {
         self.iniciarEnDestinoMapa = iniciarEnDestinoMapa
         self.modoMapaInicial = modoMapaInicial
@@ -42,6 +45,25 @@ struct ExplorarView: View {
                     dismiss()
                 }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.15, height: geo.size.height * 0.15))
                 .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
+                .accessibilityLabel("Regresar")
+                .accessibilityHint("Cierra el mapa y regresa a la pantalla anterior")
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+        .onAppear {
+            guard !hasAnnounced else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                isScreenFocused = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    let mensaje = iniciarEnDestinoMapa
+                        ? "Pantalla de exploración con mapa. Visualiza destinos y grupos en el mapa interactivo"
+                        : "Pantalla de exploración con mapa. Descubre grupos cercanos a tu ubicación"
+                    UIAccessibility.post(
+                        notification: .announcement,
+                        argument: mensaje
+                    )
+                    hasAnnounced = true
+                }
             }
         }
         .onAppear {

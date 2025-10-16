@@ -12,8 +12,8 @@ import SwiftUI
 
 @MainActor
 final class PetChatFeature: ObservableObject {
-    let pet: HostPetEnum = .zayu
-    @Published private(set) var messages: [ChatMessage] = []
+    let pet: HostPetEnum = CurrentHostService.shared.getCurrentPet()
+    @Published private(set) var messages: [PetChatMessage] = []
     private var session: LanguageModelSession
     private var isInitialized = false
     
@@ -32,7 +32,7 @@ final class PetChatFeature: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         
-        let userMessage = ChatMessage(role: .user, content: text, timestamp: Date())
+        let userMessage = PetChatMessage(role: .user, content: text, timestamp: Date())
         messages.append(userMessage)
         
         if !isInitialized {
@@ -51,8 +51,9 @@ final class PetChatFeature: ObservableObject {
             text
         }
         
-        let assistantMessage = ChatMessage(role: .assistant, content: "", timestamp: Date())
-        messages.append(assistantMessage)
+//        let assistantMessage = ChatMessage(role: .assistant, content: "", timestamp: Date())
+        let petMessage = PetChatMessage(role: .pet, content: "", timestamp: Date())
+        messages.append(petMessage)
         let lastIndex = messages.count - 1
         
         for try await partialResponse in stream {
@@ -61,12 +62,16 @@ final class PetChatFeature: ObservableObject {
     }
     
     private func initializePersonality() async {
-        let welcomeMessage = ChatMessage(
-            role: .assistant,
-            content: pet.welcomeMessage,
+//        let welcomeMessage = ChatMessage(
+//            role: .assistant,
+//            content: pet.welcomeMessage,
+//            timestamp: Date()
+        let welcomeMessage = PetChatMessage(
+            role: .pet,
+            content: HostPetEnum.zayu.welcomeMessage,
             timestamp: Date()
         )
-        messages.append(welcomeMessage)
+//        messages.append(welcomeMessage)
     }
     
     func clearConversation() {
@@ -76,6 +81,34 @@ final class PetChatFeature: ObservableObject {
     
     func prewarm() {
         session.prewarm()
+    }
+}
+
+struct PetChatMessage: Identifiable, Equatable{
+    let id = UUID()
+    let role: PetMessageRole
+    var content: String
+    let timestamp: Date
+    
+    enum PetMessageRole{
+        case user
+        case pet
+    }
+}
+
+extension PetChatMessage.PetMessageRole {
+    var isUser: Bool {
+        self == .user
+    }
+    
+    var mainColor: Color {
+        switch self {
+        case .user:
+            return Color.blue
+        case .pet:
+            return CurrentHostService.shared.gerCurrentPetMainColor()
+            //return Color.verdeMexicano.opacity(0.7)
+        }
     }
 }
 
@@ -112,6 +145,7 @@ extension ChatMessage.MessageRole {
     }
 }
 
+
 // MARK: - Ejemplos de uso en SwiftUI
 
 struct ChatViewTest: View {
@@ -123,9 +157,13 @@ struct ChatViewTest: View {
             ScrollView {
                 LazyVStack {
                     ForEach(chat.messages) { message in
-                        ChatBubble(message: message)
+                        //ChatBubble(message: message)
+                        HuddleChatMessageComponent(content: "",petChatMessage: message , color: .lila, user: "Test", senderLanguage: Language.english.displayName, userMainLanguage: Language.spanish.displayName)
+                            .frame(width: 400, height: 200)
+                            .border(Color.blue)
                     }
-                }
+                }.frame(width: 400, height: 400)
+                    .border(Color.red)
             }
             
             HStack {

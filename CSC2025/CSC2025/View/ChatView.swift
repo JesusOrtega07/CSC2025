@@ -6,80 +6,121 @@
 //
 import SwiftUI
 
+private struct WelcomeBubble: View {
+    let geometry: GeometryProxy
+    
+    var body: some View {
+        ZStack {
+            Image("Burbuja")
+                .resizable()
+                .frame(width: 150, height: 150)
+            
+            Text("Bienvenido!\n Mi nombre es \(HostPetEnum.zayu.rawValue)")
+                .font(.custom(FontUtility.rammetto.name, size: geometry.size.width * 0.03))
+                .foregroundColor(.moradoMexicano)
+                .multilineTextAlignment(.center)
+                .frame(width: geometry.size.width * 0.3, height: geometry.size.height * 0.3)
+                .padding(.bottom, 15)
+            Logo(
+                style: .vertical(
+                    imageName: "mascotaMex",
+                    title: "Zayu",
+                    imageWidth: geometry.size.width * 0.7,
+                    imageHeight: geometry.size.height * 0.38,
+                    fontSize: geometry.size.width * 0.085,
+                    spacing: geometry.size.height * -0.10,
+                    titleColor: .white,
+                    shadowEnabled: true,
+                    animationEnabled: true,
+                    alignment: .center
+                )
+            ).offset(x: geometry.size.width * 0.3, y: geometry.size.height * 0.1)
+        }
+    }
+}
+
 struct ChatView: View {
     @StateObject private var chat = PetChatFeature()
     @ObservedObject var ChatVM = ChatViewModel()
+    @State var messegeContent: String = ""
     @Environment(\.dismiss) var dismiss
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 Color.moradoMexicano
                     .ignoresSafeArea()
-                Logo(
-                    style: .vertical(
-                        imageName: "mascotaMex",
-                        title: "Zayu",
-                        imageWidth: geo.size.width * 0.7,
-                        imageHeight: geo.size.height * 0.38,
-                        fontSize: geo.size.width * 0.085,
-                        spacing: geo.size.height * -0.10,
-                        titleColor: .white,
-                        shadowEnabled: true,
-                        animationEnabled: true,
-                        alignment: .center
-                    )
-                ).position(x: geo.size.width * 0.75, y: geo.size.height * 0.156)
                 
-                ZStack {
-                    Image("Burbuja")
-                        .resizable()
-                        .frame(width: 150, height: 150)
-                    
-                    Text("Bienvenido!\n Mi nombre es \(HostPetEnum.zayu.rawValue)")
-                        .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.03))
-                        .foregroundColor(.moradoMexicano)
-                        .multilineTextAlignment(.center)
-                        .frame(width: geo.size.width * 0.3, height: geo.size.height * 0.3)
-                        .padding(.bottom, 15)
-                }
-                .position(x: geo.size.width * 0.45, y: geo.size.height * 0.05)
-                
-                CustomButton(action: {
-                    print("ola")
-                }, style: .image(imageName: "vocero", width: 50, height: 50))
-                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.28)
-                Rectangle()
-                    .overlay(
+                VStack{
+                    VStack{
+                        WelcomeBubble(geometry: geo)
+                            .padding(.leading, 10)
+                        //                            .position(x: geo.size.width * 0.7, y: geo.size.height * 0.3)
                         
-                        ZStack{
+                        HStack{
+                            CustomButton(action: {
+                                print("ola")
+                            }, style: .image(imageName: "vocero", width: 50, height: 50))
+                            .padding(.bottom)
+                            .padding(.leading)
+                            Spacer()
+                        }
+                    }
+                    .frame(height: 350)
+                    Spacer()
+                    
+                    RoundedRectangle(cornerRadius: 30)
+                        .foregroundStyle(Color.white)
+                        .frame(maxWidth: geo.size.width * 1, maxHeight: geo.size.height * 0.7)
+                        .ignoresSafeArea()
+                        .overlay(
                             VStack{
-                                ScrollView {
-                                    LazyVStack {
-                                        ForEach(chat.messages) { message in
-                                            ChatBubble(message: message)
-//                                            HuddleChatMessageComponent(content: message.content, color: .lila, user: "memoji4", senderLanguage: "Spanish", userMainLanguage: "English")
-                                            
+                                ScrollViewReader { proxy in
+                                    ScrollView {
+                                        LazyVStack {
+                                            ForEach(chat.messages) { message in
+                                                HuddleChatMessageComponent(
+                                                    content: "",
+                                                    petChatMessage: message,
+                                                    color: .lila,
+                                                    user: "Test",
+                                                    senderLanguage: Language.english.displayName,
+                                                    userMainLanguage: Language.spanish.displayName
+                                                )
+                                                .frame(maxWidth: geo.size.width * 0.85, alignment: .leading)
+                                                .id(message.id)
+                                            }
+                                        }
+                                    }
+                                    .onChange(of: chat.messages.count) { _, _ in
+                                        if let lastMessage = chat.messages.last {
+                                            withAnimation {
+                                                proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                                            }
                                         }
                                     }
                                 }
+                                SearchBarComponent(
+                                    searchText: $messegeContent,
+                                    action: {
+                                        Task {
+                                            try await chat.sendMessage(messegeContent)
+                                            print("Text \(messegeContent)")
+                                            messegeContent = ""
+                                        }
+                                    },
+                                    style: .withSend)
+                                .padding()
                             }
-                            
-                            HStack {
-                                SearchBarComponent(style: .withSend)
-                                
-                            }.position(x: geo.size.width * 0.5, y: geo.size.height * 0.67)
-                        }
-                )
-                    .foregroundColor(.white)
-                    .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
-                    .cornerRadius(geo.size.width * 0.09)
-                    .position(x: geo.size.width * 0.5, y: geo.size.height * 0.7)
-
+                        )
+                    Spacer()
+                    
+                }
+                
                 CustomButton(action: {
                     dismiss()
                 }, style: .image(imageName: "Bbalon", width:geo.size.width * 0.15, height: geo.size.height * 0.15))
-                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.04)
-            }
+                .position(x: geo.size.width * 0.12, y: geo.size.height * 0.08)
+            }.ignoresSafeArea()
         }
         
     }

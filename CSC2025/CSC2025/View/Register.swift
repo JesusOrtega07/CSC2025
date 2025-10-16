@@ -10,6 +10,9 @@ struct Register: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var viewModel = RegisterViewModel()
     @EnvironmentObject var languageManager: LanguageManager
+    @AccessibilityFocusState private var isScreenFocused: Bool
+    @State private var hasAnnounced = false
+    
 
     var body: some View {
         if viewModel.isLoggedIn {
@@ -26,12 +29,16 @@ struct Register: View {
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.055))
                                     .foregroundColor(.black)
                                     .bold()
+                                    .accessibilityAddTraits(.isHeader)
+                                    .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register_title"] ?? "Registro en MatchÜp")
+                                    .accessibilityFocused($isScreenFocused)
                                 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.026))
                                     .foregroundColor(.black)
                                     .bold()
                                     .padding(.bottom, geo.size.width * 0.03)
+                                    .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["slogan"] ?? "Las barreras solo existen en nuestra mente")
                                 
                                 VStack(spacing: 8) {
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["profile_picture"] ?? "Foto de perfil")
@@ -40,6 +47,7 @@ struct Register: View {
                                         .bold()
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                         .padding(.horizontal, geo.size.width * 0.08)
+                                        .accessibilityHidden(true)
                                     
                                     Button(action: {
                                         viewModel.showImagePicker = true
@@ -49,6 +57,7 @@ struct Register: View {
                                                 .resizable()
                                                 .frame(width: 25, height: 25)
                                                 .cornerRadius(6)
+                                                .accessibilityHidden(true)
                                             
                                             Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["choose_photo"] ?? "Elegir foto")
                                                 .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.025))
@@ -59,6 +68,7 @@ struct Register: View {
                                             Image(systemName: "photo.on.rectangle")
                                                 .font(.system(size: 16))
                                                 .foregroundColor(.verdeMexicano)
+                                                .accessibilityHidden(true)
                                         }
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 8)
@@ -68,6 +78,9 @@ struct Register: View {
                                     }
                                     .frame(maxWidth: geo.size.width * 0.6)
                                     .padding(.horizontal)
+                                    .accessibilityLabel("Foto de perfil: \(viewModel.selectedImage)")
+                                    .accessibilityHint("Selecciona una foto de perfil para tu cuenta")
+                                    .accessibilityAddTraits(.isButton)
                                 }
                                 .padding(.bottom, geo.size.width * 0.01)
                                 
@@ -77,6 +90,7 @@ struct Register: View {
                                     .bold()
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, geo.size.width * 0.08)
+                                    .accessibilityHidden(true)
                                 
                                 CustomTextField(
                                     placeholder: infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name_placeholder"] ?? "Johana Meliza Aguilar",
@@ -91,6 +105,8 @@ struct Register: View {
                                 )
                                 .padding(.horizontal)
                                 .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                                .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["name"] ?? "Nombre")
+                                .accessibilityHint("Ingresa tu nombre completo")
 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
@@ -98,6 +114,7 @@ struct Register: View {
                                     .bold()
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, geo.size.width * 0.08)
+                                    .accessibilityHidden(true)
                                 
                                 CustomTextField(
                                     placeholder: "ejemplo@gmail.com",
@@ -112,6 +129,8 @@ struct Register: View {
                                 )
                                 .padding(.horizontal)
                                 .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                                .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["email"] ?? "Correo")
+                                .accessibilityHint("Ingresa tu dirección de correo electrónico")
                                 
                                 Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
                                     .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.035))
@@ -119,6 +138,7 @@ struct Register: View {
                                     .bold()
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, geo.size.width * 0.08)
+                                    .accessibilityHidden(true)
                                 
                                 CustomTextField(
                                     placeholder: "********",
@@ -133,6 +153,8 @@ struct Register: View {
                                 )
                                 .padding(.horizontal)
                                 .shadow(color: .gray, radius: geo.size.width * 0.01, x: 0, y: geo.size.height * 0.005)
+                                .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["password"] ?? "Contraseña")
+                                .accessibilityHint("Crea una contraseña segura para tu cuenta")
                                 
                                 HStack {
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["has_disability"] ?? "¿Tienes alguna discapacidad?")
@@ -141,6 +163,7 @@ struct Register: View {
                                         .bold()
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.5)
+                                        .accessibilityHidden(true)
                                     
                                     Spacer()
                                     
@@ -152,9 +175,13 @@ struct Register: View {
                                                 viewModel.showConfiguration = true
                                             }
                                         }
+                                        .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["has_disability"] ?? "¿Tienes alguna discapacidad?")
+                                        .accessibilityHint("Activa para configurar opciones de accesibilidad")
+                                        .accessibilityValue(viewModel.hasDisability ? "Sí" : "No")
                                 }
                                 .padding(.horizontal, geo.size.width * 0.08)
                                 .padding(.vertical, geo.size.width * 0.01)
+                                .accessibilityElement(children: .combine)
                                 
                                 HStack(spacing: 10) {
                                     Button(action: {
@@ -166,6 +193,7 @@ struct Register: View {
                                             .foregroundColor(viewModel.acceptedTerms ? .verdeMexicano : .gray)
                                     }
                                     .buttonStyle(PlainButtonStyle())
+                                    .accessibilityHidden(true)
                                     
                                     Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["terms"] ?? "Acepto términos y condiciones")
                                         .font(.custom(FontUtility.rammetto.name, size: geo.size.width * 0.028))
@@ -176,6 +204,11 @@ struct Register: View {
                                 }
                                 .padding(.horizontal, geo.size.width * 0.08)
                                 .padding(.bottom, geo.size.width * 0.03)
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["terms"] ?? "Acepto términos y condiciones")
+                                .accessibilityHint("Activa para aceptar los términos y condiciones")
+                                .accessibilityValue(viewModel.acceptedTerms ? "Aceptado" : "No aceptado")
+                                .accessibilityAddTraits(.isButton)
                                 
                                 CustomButton(
                                     action: {
@@ -193,6 +226,10 @@ struct Register: View {
                                 )
                                 .disabled(!viewModel.acceptedTerms)
                                 .animation(.easeInOut, value: viewModel.acceptedTerms)
+                                .accessibilityLabel(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones["register"] ?? "Registrarse")
+                                .accessibilityHint(viewModel.acceptedTerms ? "Completa tu registro en MatchÜp" : "Debes aceptar los términos y condiciones para continuar")
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityRemoveTraits(viewModel.acceptedTerms ? [] : .isButton)
                             }
                         )
                         .foregroundColor(.white)
@@ -216,6 +253,21 @@ struct Register: View {
                     )
                     .position(x: geo.size.width * 0.34, y: geo.size.height * 0.93)
                     .allowsHitTesting(false)
+                    .accessibilityLabel("Logo de MatchÜp")
+                    .accessibilityAddTraits(.isImage)
+                }
+                .onAppear {
+                    guard !hasAnnounced else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        isScreenFocused = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                            UIAccessibility.post(
+                                notification: .announcement,
+                                argument: "Pantalla de registro. Completa el formulario con tu información para crear una cuenta en MatchÜp"
+                            )
+                            hasAnnounced = true
+                        }
+                    }
                 }
                 .sheet(isPresented: $viewModel.showConfiguration) {
                     Configuration()
