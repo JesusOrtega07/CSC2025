@@ -16,10 +16,12 @@ class ClubesViewModel: ObservableObject {
     
     public let userManager: UserManager
     public let groupManager: GroupManager
+    public let messageManager: MessageManager
     
-    init(userManager: UserManager, groupManager: GroupManager) {
+    init(userManager: UserManager, groupManager: GroupManager, messageManager: MessageManager) {
         self.userManager = userManager
         self.groupManager = groupManager
+        self.messageManager = messageManager 
     }
     
     var userGroups: [GroupModel] {

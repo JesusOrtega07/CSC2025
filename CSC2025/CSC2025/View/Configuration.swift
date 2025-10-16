@@ -34,13 +34,13 @@ struct Configuration: View {
                     
                     AccessibilityOption(imageName: "voiceover", key: "voiceover", isOn: $viewModel.voiceOver)
                         .environmentObject(languageManager)
-                    AccessibilityOption(imageName: nil, key: "subtitles", isOn: $viewModel.subtitulos)
+                    AccessibilityOption(imageName: "", key: "subtitles", isOn: $viewModel.subtitulos)
                         .environmentObject(languageManager)
-                    AccessibilityOption(imageName: nil, key: "text_communication", isOn: $viewModel.comunicacionTexto)
+                    AccessibilityOption(imageName: "", key: "text_communication", isOn: $viewModel.comunicacionTexto)
                         .environmentObject(languageManager)
-                    AccessibilityOption(imageName: nil, key: "voice_control", isOn: $viewModel.controlVoz)
+                    AccessibilityOption(imageName: "", key: "voice_control", isOn: $viewModel.controlVoz)
                         .environmentObject(languageManager)
-                    AccessibilityOption(imageName: nil, key: "no_need", isOn: $viewModel.noNecesito)
+                    AccessibilityOption(imageName: "", key: "no_need", isOn: $viewModel.noNecesito)
                         .environmentObject(languageManager)
                     
                     Spacer()

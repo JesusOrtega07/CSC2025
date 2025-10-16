@@ -9,14 +9,16 @@ import SwiftUI
 struct ClubesView: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
+    @EnvironmentObject var messageManager: MessageManager 
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
     @State private var showingExploreView = false
 
-    init(userManager: UserManager, groupManager: GroupManager) {
+    init(userManager: UserManager, groupManager: GroupManager, messageManager: MessageManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
             userManager: userManager,
-            groupManager: groupManager
+            groupManager: groupManager,
+            messageManager: messageManager
         ))
     }
     
@@ -65,7 +67,8 @@ struct ClubesView: View {
         .fullScreenCover(isPresented: $showingExploreView) {
             ExploreGroupsView(
                 groupManager: groupManager,
-                userManager: userManager
+                userManager: userManager,
+                messageManager: messageManager
             )
         }
     }
@@ -74,13 +77,16 @@ struct ClubesView: View {
 #Preview {
     let userManager = UserManager()
     let groupManager = GroupManager(userManager: userManager)
+    let messageManager = MessageManager(userManager: userManager)
     
     let _ = userManager.login(email: "ana@matchup.com", password: "password123")
     
     return ClubesView(
         userManager: userManager,
-        groupManager: groupManager
+        groupManager: groupManager,
+        messageManager: messageManager
     )
     .environmentObject(userManager)
     .environmentObject(groupManager)
+    .environmentObject(messageManager)
 }

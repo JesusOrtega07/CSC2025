@@ -2,17 +2,20 @@
 //  CustomTabView.swift
 //  CSC2025
 //
-//  Created by Dan Figueroa on 07/10/25.
-//
 import SwiftUI
 
 struct CustomTabView: View {
     @StateObject private var viewModel = ViewPrincipalViewModel()
-    @StateObject private var locationManager = LocationManager() 
+    @StateObject private var locationManager = LocationManager()
     @Namespace private var animation
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
+    @StateObject private var messageManager: MessageManager
+    init() {
+        let tempUserManager = UserManager()
+        _messageManager = StateObject(wrappedValue: MessageManager(userManager: tempUserManager))
+    }
     
     var body: some View {
         GeometryReader { geo in
@@ -33,7 +36,8 @@ struct CustomTabView: View {
                     case .grupos:
                         ClubesView(
                             userManager: userManager,
-                            groupManager: groupManager
+                            groupManager: groupManager,
+                            messageManager: messageManager
                         )
                         .environmentObject(userManager)
                         .environmentObject(groupManager)
@@ -42,10 +46,9 @@ struct CustomTabView: View {
                             .environmentObject(userManager)
                             .environmentObject(groupManager)
                     case .perfil:
-                        ExplorarView(modoMapaInicial: .both)
+                        PerfilView()
                             .environmentObject(userManager)
-                            .environmentObject(groupManager)
-                            .environmentObject(locationManager)
+    
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -62,13 +65,21 @@ struct CustomTabView: View {
         }
         .environmentObject(viewModel)
         .environmentObject(locationManager)
+        .environmentObject(messageManager)
     }
 }
 
 #Preview {
-    CustomTabView()
-        .environmentObject(UserManager())
-        .environmentObject(LanguageManager())
-        .environmentObject(GroupManager(userManager: UserManager()))
-        .environmentObject(LocationManager())
+    let userManager = UserManager()
+    let groupManager = GroupManager(userManager: userManager)
+    let messageManager = MessageManager(userManager: userManager)
+    let languageManager = LanguageManager()
+    let locationManager = LocationManager()
+    
+    return CustomTabView()
+        .environmentObject(userManager)
+        .environmentObject(groupManager)
+        .environmentObject(messageManager)
+        .environmentObject(languageManager)
+        .environmentObject(locationManager)
 }

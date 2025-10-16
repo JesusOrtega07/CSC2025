@@ -1,4 +1,3 @@
-//
 //  AccessibilityOption.swift
 //  CSC2025
 //
@@ -11,16 +10,40 @@ struct AccessibilityOption: View {
     let key: String
     @Binding var isOn: Bool
     @EnvironmentObject var languageManager: LanguageManager
+    private let isSystemImage: Bool
+    
+    init(systemImageName: String, key: String, isOn: Binding<Bool>) {
+        self.imageName = systemImageName
+        self.key = key
+        self._isOn = isOn
+        self.isSystemImage = true
+    }
+    
+    init(imageName: String, key: String, isOn: Binding<Bool>) {
+        self.imageName = imageName
+        self.key = key
+        self._isOn = isOn
+        self.isSystemImage = false
+    }
     
     var body: some View {
         HStack(alignment: .top) {
             if let imageName = imageName {
-                Image(systemName: imageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 20, height: 20)
-                    .foregroundColor(.black)
-                    .padding(.leading, 8)
+                if isSystemImage {
+                    Image(systemName: imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(.black)
+                        .padding(.leading, 8)
+                } else {
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(.black)
+                        .padding(.leading, 8)
+                }
             }
             
             Text(infoIdiomas.first { $0.idioma == languageManager.selectedIdioma }?.traducciones[key] ?? key)

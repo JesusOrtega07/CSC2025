@@ -16,10 +16,10 @@ class UserManager: ObservableObject {
 
     public let defaultUsers: [User] = [
         User(
-            name: "Ana",
+            name: "Dan",
             profileIconName: "user1",
-            email: "ana@matchup.com",
-            password: "password123",
+            email: "Dan@matchup.com",
+            password: "123",
             hasDisability: true,
             nationality: .mexican,
             disabilities: [.visual],

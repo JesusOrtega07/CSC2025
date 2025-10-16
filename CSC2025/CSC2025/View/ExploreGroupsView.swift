@@ -1,7 +1,6 @@
+//
 //  ExploreGroupsView.swift
 //  CSC2025
-//
-//  Created by Dan Figueroa on 13/10/25.
 //
 
 import SwiftUI
@@ -9,8 +8,10 @@ import SwiftUI
 struct ExploreGroupsView: View {
     @ObservedObject var groupManager: GroupManager
     @ObservedObject var userManager: UserManager
+    @ObservedObject var messageManager: MessageManager 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedGroup: GroupModel?
+    
     var availableGroups: [GroupModel] {
         guard let currentUser = userManager.currentUser else { return [] }
         return groupManager.groups.filter { group in
@@ -87,7 +88,7 @@ struct ExploreGroupsView: View {
             }
         }
         .sheet(item: $selectedGroup) { group in
-            DetalleClub(group: group) 
+            DetalleClub(group: group)
         }
     }
 }
@@ -187,9 +188,11 @@ struct GroupExploreCard: View {
 #Preview {
     let userManager = UserManager()
     let groupManager = GroupManager(userManager: userManager)
+    let messageManager = MessageManager(userManager: userManager)
     let _ = userManager.login(email: "ana@matchup.com", password: "password123")
     return ExploreGroupsView(
         groupManager: groupManager,
-        userManager: userManager
+        userManager: userManager,
+        messageManager: messageManager
     )
 }
