@@ -12,7 +12,7 @@ class CurrentHostService {
     static let shared = CurrentHostService()
 
     private(set) var currentHost: HostEnum = .mexicoCity
-    private(set) var currentPet: HostPetEnum = .clutch
+    private(set) var currentPet: HostPetEnum = .zayu
     private(set) var currentPetMainColor: Color = HostPetEnum.zayu.mainColor
     
     private init() {}
