@@ -164,6 +164,17 @@ class UserManager: ObservableObject {
             nationality: .french,
             disabilities: [.visual],
             language: .french
+        ),
+        User(
+            id: UUID(),
+            name: "Meliza",
+            profileIconName: "meliza_profile",
+            email: "meliza@matchup.com",
+            password: "password123",
+            hasDisability: false,
+            nationality: .mexican,
+            disabilities: [],
+            language: .spanish
         )
     ]
     

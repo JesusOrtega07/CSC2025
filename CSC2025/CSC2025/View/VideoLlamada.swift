@@ -40,7 +40,7 @@ struct VideoLlamada: View {
                                     .accessibilityFocused($isScreenFocused)
                                 CustomButton(action: {
                                     
-                                }, style: .smallImage(imageName: "balon", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
+                                }, style: .smallImage(imageName: "altavoz", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
                                 .accessibilityLabel("Opciones del grupo")
                                 .accessibilityHint("Accede a opciones adicionales del grupo")
                                 .accessibilityAddTraits(.isButton)
@@ -97,7 +97,7 @@ struct VideoLlamada: View {
                                 CustomButton(action: {
                                     // Cambiar cámara (frontal/trasera)
                                     // Aquí necesitarías implementar el switch
-                                }, style: .smallImage(imageName: "balon", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
+                                }, style: .smallImage(imageName: "colgar", width: geo.size.width * 0.09, height: geo.size.height * 0.09))
                                 .accessibilityLabel("Cambiar cámara")
                                 .accessibilityHint("Alterna entre cámara frontal y trasera")
                                 .accessibilityAddTraits(.isButton)

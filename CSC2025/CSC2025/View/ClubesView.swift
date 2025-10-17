@@ -9,13 +9,15 @@ import SwiftUI
 struct ClubesView: View {
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
-    @EnvironmentObject var messageManager: MessageManager 
+    @EnvironmentObject var messageManager: MessageManager
     @StateObject private var viewModel: ClubesViewModel
     @State private var selectedGroup: GroupModel?
     @State private var showingExploreView = false
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
     @State private var text: String = ""
+    
+    @State private var showingJoinRequest = false
 
     init(userManager: UserManager, groupManager: GroupManager, messageManager: MessageManager) {
         _viewModel = StateObject(wrappedValue: ClubesViewModel(
@@ -28,52 +30,54 @@ struct ClubesView: View {
     var body: some View {
         NavigationView {
             BackgroundView(imageName: "fondoMex") { geo in
-                VStack(spacing: 0) {
-                    Text("Conectate con los tuyos")
-                        .font(.custom(FontUtility.semiBold.name, size: 30))
-                        .foregroundColor(.white)
-                        .padding(.trailing, 60)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 20)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityLabel("Conéctate con los tuyos")
-                        .accessibilityFocused($isScreenFocused)
-                    
-                    HorizontalGroupsScrollView(
-                        userGroups: viewModel.userGroups,
-                        onExploreGroups: {
-                            showingExploreView = true
-                        },
-                        layoutStyle: .horizontalScroll
-                    )
-                    .padding(.bottom, 20)
-                    .accessibilityLabel("Grupos destacados")
-                    .accessibilityHint("Desliza horizontalmente para ver tus grupos")
-                    
-                    Rectangle()
-                        .overlay(
-                            VStack(spacing: 40) {
-                                SearchBarComponent( searchText: $text, action: {})
-                                    .padding(.top, 30)
-                                    .accessibilityLabel("Buscar grupos")
-                                    .accessibilityHint("Busca grupos por nombre o características")
-                                HorizontalGroupsScrollView(
-                                    userGroups: viewModel.userGroups,
-                                    onExploreGroups: {
-                                        showingExploreView = true
-                                    },
-                                    layoutStyle: .verticalScroll
-                                )
-                                .accessibilityLabel("Lista completa de tus grupos")
-                                .accessibilityHint("Desliza verticalmente para ver todos tus grupos")
-                                Spacer()
-                            }
+                ZStack {
+                    VStack(spacing: 0) {
+                        Text("Conectate con los tuyos")
+                            .font(.custom(FontUtility.semiBold.name, size: 30))
+                            .foregroundColor(.white)
+                            .padding(.trailing, 60)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 20)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityLabel("Conéctate con los tuyos")
+                            .accessibilityFocused($isScreenFocused)
+                        
+                        HorizontalGroupsScrollView(
+                            userGroups: viewModel.userGroups,
+                            onExploreGroups: {
+                                showingExploreView = true
+                            },
+                            layoutStyle: .horizontalScroll
                         )
-                        .foregroundColor(.white)
-                        .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
-                        .cornerRadius(geo.size.width * 0.09)
-                        .position(x: geo.size.width * 0.5, y: geo.size.height * 0.38)
-                        .accessibilityElement(children: .contain)
+                        .padding(.bottom, 20)
+                        .accessibilityLabel("Grupos destacados")
+                        .accessibilityHint("Desliza horizontalmente para ver tus grupos")
+                        
+                        Rectangle()
+                            .overlay(
+                                VStack(spacing: 40) {
+                                    SearchBarComponent( searchText: $text, action: {})
+                                        .padding(.top, 30)
+                                        .accessibilityLabel("Buscar grupos")
+                                        .accessibilityHint("Busca grupos por nombre o características")
+                                    HorizontalGroupsScrollView(
+                                        userGroups: viewModel.userGroups,
+                                        onExploreGroups: {
+                                            showingExploreView = true
+                                        },
+                                        layoutStyle: .verticalScroll
+                                    )
+                                    .accessibilityLabel("Lista completa de tus grupos")
+                                    .accessibilityHint("Desliza verticalmente para ver todos tus grupos")
+                                    Spacer()
+                                }
+                            )
+                            .foregroundColor(.white)
+                            .frame(width: geo.size.width * 1, height: geo.size.height * 0.76)
+                            .cornerRadius(geo.size.width * 0.09)
+                            .position(x: geo.size.width * 0.5, y: geo.size.height * 0.38)
+                            .accessibilityElement(children: .contain)
+                    }
                 }
             }
             .onAppear {
@@ -89,17 +93,34 @@ struct ClubesView: View {
                             argument: mensaje
                         )
                         hasAnnounced = true
+                        
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            showJoinRequest()
+                        }
                     }
                 }
             }
+            .fullScreenCover(isPresented: $showingExploreView) {
+                ExploreGroupsView(
+                    groupManager: groupManager,
+                    userManager: userManager,
+                    messageManager: messageManager
+                )
+            }
         }
-        .fullScreenCover(isPresented: $showingExploreView) {
-            ExploreGroupsView(
-                groupManager: groupManager,
-                userManager: userManager,
-                messageManager: messageManager
-            )
+        .sheet(isPresented: $showingJoinRequest) {
+            if let targetGroup = groupManager.groups.first(where: { $0.name == "Apoyo Visual México" }),
+               let meliza = userManager.defaultUsers.first(where: { $0.name == "Meliza" }) {
+                GroupJoinRequestView(
+                    group: targetGroup,
+                    requestingUser: meliza
+                )
+            }
         }
+    }
+    
+    private func showJoinRequest() {
+        showingJoinRequest = true
     }
 }
 
@@ -108,7 +129,7 @@ struct ClubesView: View {
     let groupManager = GroupManager(userManager: userManager)
     let messageManager = MessageManager(userManager: userManager)
     
-    let _ = userManager.login(email: "ana@matchup.com", password: "password123")
+    let _ = userManager.login(email: "Dan@matchup.com", password: "123")
     
     return ClubesView(
         userManager: userManager,
