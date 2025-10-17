@@ -65,7 +65,7 @@ extension LogIn {
     private var loggedInView: some View {
         CustomTabView()
             .environmentObject(userManager)
-            .environmentObject(LanguageManager())
+            .environmentObject(languageManager)
             .environmentObject(groupManager)
             .transition(.move(edge: .trailing))
     }

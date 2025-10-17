@@ -13,6 +13,7 @@ struct CSC2025App: App {
     @StateObject private var languageManager = LanguageManager()
     @StateObject private var userManager = UserManager()
     @StateObject private var groupManager: GroupManager
+    @StateObject private var voiceOverManager = VoiceOverManager()
     
     init() {
         let userManager = UserManager()
@@ -23,10 +24,11 @@ struct CSC2025App: App {
     
     var body: some Scene {
         WindowGroup {
-            LogIn()
+            ContentView()
                 .environmentObject(userManager)
                 .environmentObject(languageManager)
                 .environmentObject(groupManager)
+                .environmentObject(voiceOverManager)
         }
     }
 }

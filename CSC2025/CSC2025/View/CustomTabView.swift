@@ -1,7 +1,9 @@
 //
 //  CustomTabView.swift
+//  Dan Figueroa 03/10/25
 //  CSC2025
 //
+
 import SwiftUI
 
 struct CustomTabView: View {
@@ -11,7 +13,9 @@ struct CustomTabView: View {
     @EnvironmentObject var languageManager: LanguageManager
     @EnvironmentObject var userManager: UserManager
     @EnvironmentObject var groupManager: GroupManager
+    @EnvironmentObject var voiceOverManager: VoiceOverManager
     @StateObject private var messageManager: MessageManager
+    
     init() {
         let tempUserManager = UserManager()
         _messageManager = StateObject(wrappedValue: MessageManager(userManager: tempUserManager))
@@ -48,7 +52,6 @@ struct CustomTabView: View {
                     case .perfil:
                         PerfilView()
                             .environmentObject(userManager)
-    
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -75,6 +78,9 @@ struct CustomTabView: View {
     let messageManager = MessageManager(userManager: userManager)
     let languageManager = LanguageManager()
     let locationManager = LocationManager()
+    let voiceOverManager = VoiceOverManager()
+    
+    userManager.currentUser = userManager.defaultUsers.first
     
     return CustomTabView()
         .environmentObject(userManager)
@@ -82,4 +88,26 @@ struct CustomTabView: View {
         .environmentObject(messageManager)
         .environmentObject(languageManager)
         .environmentObject(locationManager)
+        .environmentObject(voiceOverManager)
+}
+
+#Preview("Usuario con Discapacidad Visual") {
+    let userManager = UserManager()
+    let groupManager = GroupManager(userManager: userManager)
+    let messageManager = MessageManager(userManager: userManager)
+    let languageManager = LanguageManager()
+    let locationManager = LocationManager()
+    let voiceOverManager = VoiceOverManager()
+    
+    if let visualUser = userManager.defaultUsers.first(where: { $0.disabilities.contains(.visual) }) {
+        userManager.currentUser = visualUser
+    }
+    
+    return CustomTabView()
+        .environmentObject(userManager)
+        .environmentObject(groupManager)
+        .environmentObject(messageManager)
+        .environmentObject(languageManager)
+        .environmentObject(locationManager)
+        .environmentObject(voiceOverManager)
 }

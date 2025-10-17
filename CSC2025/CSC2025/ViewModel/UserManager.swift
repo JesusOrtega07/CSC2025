@@ -20,19 +20,19 @@ class UserManager: ObservableObject {
             profileIconName: "user1",
             email: "Dan@matchup.com",
             password: "123",
-            hasDisability: true,
-            nationality: .mexican,
-            disabilities: [.visual],
-            language: .spanish
-        ),
-        User(
-            name: "Carlos",
-            profileIconName: "user2",
-            email: "carlos@matchup.com",
-            password: "password123",
             hasDisability: false,
             nationality: .mexican,
             disabilities: [],
+            language: .spanish
+        ),
+        User(
+            name: "Jesus",
+            profileIconName: "user5",
+            email: "Jesus@matchup.com",
+            password: "123",
+            hasDisability: true,
+            nationality: .mexican,
+            disabilities: [.visual],
             language: .spanish
         ),
         User(
