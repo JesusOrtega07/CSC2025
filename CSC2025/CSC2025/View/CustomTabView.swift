@@ -15,6 +15,7 @@ struct CustomTabView: View {
     @EnvironmentObject var groupManager: GroupManager
     @EnvironmentObject var voiceOverManager: VoiceOverManager
     @StateObject private var messageManager: MessageManager
+    @StateObject private var accessibilityManager = AccessibilityFocusManager()
     
     init() {
         let tempUserManager = UserManager()
@@ -32,11 +33,13 @@ struct CustomTabView: View {
                             .environmentObject(userManager)
                             .environmentObject(languageManager)
                             .environmentObject(groupManager)
+                            .environmentObject(accessibilityManager)
                     case .explorar:
                         ExplorarView(modoMapaInicial: viewModel.mapaModoInicial)
                             .environmentObject(userManager)
                             .environmentObject(groupManager)
                             .environmentObject(locationManager)
+                            .environmentObject(accessibilityManager)
                     case .grupos:
                         ClubesView(
                             userManager: userManager,
@@ -45,13 +48,16 @@ struct CustomTabView: View {
                         )
                         .environmentObject(userManager)
                         .environmentObject(groupManager)
+                        .environmentObject(accessibilityManager)
                     case .partidos:
                         PartidosView()
                             .environmentObject(userManager)
                             .environmentObject(groupManager)
+                            .environmentObject(accessibilityManager)
                     case .perfil:
                         PerfilView()
                             .environmentObject(userManager)
+                            .environmentObject(accessibilityManager)
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
@@ -61,6 +67,9 @@ struct CustomTabView: View {
                     CustomTabBarView(
                         selectedTab: $viewModel.selectedTab,
                         animation: animation
+                    ).voiceOverAccessible(
+                        label: "Navegación principal",
+                        hint: "Desliza con un dedo para explorar las diferentes secciones de la aplicación"
                     )
                 }
                 .position(x: geo.size.width * 0.5, y: geo.size.height * 0.53)
@@ -69,6 +78,8 @@ struct CustomTabView: View {
         .environmentObject(viewModel)
         .environmentObject(locationManager)
         .environmentObject(messageManager)
+        .environmentObject(accessibilityManager)
+                .announceScreen("Aplicación MatchÜp cargada. Usa la barra de navegación inferior para explorar las diferentes secciones")
     }
 }
 

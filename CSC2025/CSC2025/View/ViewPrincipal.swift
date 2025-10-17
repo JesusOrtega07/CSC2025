@@ -21,6 +21,7 @@ struct ViewPrincipal: View {
     
     @AccessibilityFocusState private var isScreenFocused: Bool
     @State private var hasAnnounced = false
+    @EnvironmentObject var accessibilityManager: AccessibilityFocusManager
     
     var body: some View {
         GeometryReader { geo in
@@ -39,32 +40,41 @@ struct ViewPrincipal: View {
                 )
                 .padding(.bottom, geo.size.height * 0.9)
                 .padding(.trailing, geo.size.height * 0.19)
-                .accessibilityLabel("Bienvenido, \(userManager.currentUser?.name ?? viewModel.username)")
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($isScreenFocused)
+                .voiceOverAccessible(
+                                    label: "Bienvenido \(userManager.currentUser?.name ?? viewModel.username)",
+                                    isHeader: true
+                                )
                 
                 Eslogan(
                     imageNames: ["nous26","somos26", "we are"],
                     size: 250,
                     duration: 2.5
                 ).position(x: geo.size.width / 2, y: geo.size.height * 0.15)
-                .accessibilityLabel("Eslogan de MatchÜp: Nous, Somos, We Are")
-                .accessibilityAddTraits(.isImage)
+                    .voiceOverAccessible(
+                                        label: "Eslogan de MatchÜp: Nous, Somos, We Are",
+                                        traits: .isImage
+                                    )
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
                         SearchBarComponent(searchText: $viewModel.text, action: {})
                             .padding(.top, geo.size.height * 0.02)
                             .padding(.bottom, geo.size.height * 0.03)
-                            .accessibilityLabel("Barra de búsqueda")
-                            .accessibilityHint("Busca grupos, usuarios o eventos")
+                            .voiceOverAccessible(
+                                                            label: "Buscar",
+                                                            hint: "Escribe para buscar grupos, usuarios o eventos",
+                                                            isButton: true
+                                                        )
 
                         Text("Conecta con:")
                             .font(.custom(FontUtility.bold.name, size: geo.size.width * 0.070))
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, geo.size.width * 0.05)
-                            .accessibilityAddTraits(.isHeader)
+                            .voiceOverAccessible(
+                                                            label: "Conecta con",
+                                                            isHeader: true
+                                                        )
                     
                         HStack(spacing: 30) {
                             ForEach(["Cerca de ti", "Amigos", "Todos"], id: \.self) { title in
@@ -76,10 +86,12 @@ struct ViewPrincipal: View {
                                         updateGroupsWithAnimation()
                                     }
                                 )
-                                .accessibilityLabel("Filtro: \(title)")
-                                .accessibilityHint("Filtra los grupos por \(title)")
-                                .accessibilityAddTraits(.isButton)
-                                .accessibilityAddTraits(viewModel.selectedFilter == title ? .isSelected : [])
+                                .voiceOverAccessible(
+                                                                    label: "Filtro \(title)",
+                                                                    hint: "Activa este filtro para ver grupos \(title.lowercased())",
+                                                                    isButton: true,
+                                                                    isSelected: viewModel.selectedFilter == title
+                                                                )
                             }
                         }
                         .padding(.top, 5)
@@ -129,9 +141,10 @@ struct ViewPrincipal: View {
                                         height: 45
                                     )
                                 )
-                                .accessibilityLabel("Explorar")
-                                .accessibilityHint("Explora grupos y conecta con personas")
-                                .accessibilityAddTraits(.isButton)
+                                .voiceOverAccessible(
+                                                                    label: "Descubre más características",
+                                                                    isHeader: true
+                                                                )
                             }
                         }
                         .frame(height: geo.size.width * 0.65)
@@ -161,13 +174,19 @@ struct ViewPrincipal: View {
                                                 }
                                             )
                                         )
-                                        .accessibilityLabel(item.texto)
-                                        .accessibilityHint("Toca para ver más información sobre \(item.texto)")
-                                        .accessibilityAddTraits(.isButton)
+                                        .voiceOverAccessible(
+                                                                                    label: item.texto,
+                                                                                    hint: "Doble tap para explorar \(item.texto)",
+                                                                                    isButton: true
+                                                                                )
                                     }
                                 }
                                 .padding(.horizontal, geo.size.width * 0.05)
                                 .padding(.vertical, 20)
+                                .voiceOverAccessible(
+                                                                label: "Características destacadas",
+                                                                hint: "Desliza horizontalmente para explorar más opciones"
+                                                            )
                             }
                             .accessibilityLabel("Sección de características")
                             .accessibilityHint("Desliza horizontalmente para explorar más opciones")
@@ -178,7 +197,10 @@ struct ViewPrincipal: View {
                                 .bold()
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, geo.size.width * 0.05)
-                                .accessibilityAddTraits(.isHeader)
+                                .voiceOverAccessible(
+                                                                    label: "Próximos partidos",
+                                                                    isHeader: true
+                                                                )
                             
                             CustomRectangle(
                                 estilo: .partidos(
@@ -201,8 +223,10 @@ struct ViewPrincipal: View {
                                 )
                             )
                             .padding(.horizontal, geo.size.width * 0.05)
-                            .accessibilityLabel("Lista de partidos próximos")
-                            .accessibilityHint("Toca para ver detalles de los partidos")
+                            .voiceOverAccessible(
+                                                            label: "Lista de partidos próximos",
+                                                            hint: "Explora los partidos disponibles y selecciona uno para ver detalles"
+                                                        )
                         }
                     }
                     .frame(width: geo.size.width)
@@ -260,6 +284,7 @@ struct ViewPrincipal: View {
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AbrirCamara"))) { _ in
                 mostrarCamara = true
             }
+            .announceScreen("Pantalla principal. Bienvenido a MatchÜp. Conecta con personas cerca de ti, explora grupos y descubre partidos deportivos")
     }
 }
 #Preview {
