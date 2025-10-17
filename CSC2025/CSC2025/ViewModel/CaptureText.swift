@@ -28,7 +28,7 @@ struct MiAppShortcut: AppShortcutsProvider {
             intent: AbrirCamaraIntent(),
             phrases: [
                 "Abre el escaner en \(.applicationName)",
-                "Escanea el texto usando matchup"
+                "Escanea el texto usando \(.applicationName)"
             ],
             shortTitle: "Abrir Camara",
             systemImageName: "camera.fill"
