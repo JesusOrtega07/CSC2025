@@ -9,6 +9,7 @@ import SwiftUI
 
 
 // MARK: - CaptureView
+// MARK: - CaptureView
 struct CaptureView: View {
     @StateObject var scanProvider = ScanProvider()
     
@@ -17,43 +18,40 @@ struct CaptureView: View {
             .sheet(isPresented: $scanProvider.showSheet) {
                 VStack(alignment: .leading, spacing: 20) {
                     
-                    // 🟢 Texto original
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Texto detectado:")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        
+                    // Título del texto original
+                    Text("Texto original")
+                        .font(.headline)
+                        .padding(.horizontal, 20)
+                    
+                    ScrollView {
                         Text(scanProvider.text)
                             .font(.system(.body, design: .rounded))
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(12)
+                            .padding(.horizontal, 20)
                     }
                     
-                    // 🔵 Traducción simulada
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Traducción:")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        
-                        if scanProvider.isTranslating {
-                            ProgressView("Traduciendo...")
-                                .padding(.top, 8)
-                        } else {
-                            Text(scanProvider.translatedText)
+                    Divider()
+                        .padding(.horizontal, 20)
+                    
+                    // Título de la traducción
+                    Text("Traducción")
+                        .font(.headline)
+                        .padding(.horizontal, 20)
+                    
+                    ScrollView {
+                        if let translated = scanProvider.translatedText, !translated.isEmpty {
+                            Text(translated)
                                 .font(.system(.body, design: .rounded))
-                                .padding(12)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color(.systemGray6))
-                                .cornerRadius(12)
+                                .padding(.horizontal, 20)
+                        } else {
+                            Text("Traduciendo...")
+                                .foregroundColor(.gray)
+                                .italic()
+                                .padding(.horizontal, 20)
                         }
                     }
                     
                     Spacer()
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.medium, .large])
             }
